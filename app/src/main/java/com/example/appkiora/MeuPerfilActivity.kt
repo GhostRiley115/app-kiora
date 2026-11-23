@@ -1,13 +1,13 @@
 package com.example.appkiora
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.util.Patterns
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.example.appkiora.sessao.SessaoApp
 
 class MeuPerfilActivity : AppCompatActivity() {
 
@@ -24,8 +25,10 @@ class MeuPerfilActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        KioraUi.barras(this)
         setContentView(R.layout.activity_meu_perfil)
+
+        KioraUi.entrada(findViewById(R.id.main))
 
         // Ajusta a tela para respeitar as barras do sistema.
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -73,6 +76,11 @@ class MeuPerfilActivity : AppCompatActivity() {
             abrirModalAlterarSenha()
         }
 
+        findViewById<AppCompatButton>(R.id.btnDesativarConta).setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW,
+                Uri.parse(ApiConfig.BASE_URL + "Conta/MeuPerfil")))
+        }
+
         // Carrega os dados do usuário autenticado.
         carregarPerfil()
     }
@@ -109,20 +117,13 @@ class MeuPerfilActivity : AppCompatActivity() {
         // Remove o token e retorna ao login.
         btnConfirmar.setOnClickListener {
 
-            TokenManager(this).limparToken()
-
-            dialog.dismiss()
-
-            val intent = Intent(
-                this,
-                LoginActivity::class.java
-            ).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+            btnConfirmar.isEnabled = false
+            btnCancelar.isEnabled = false
+            lifecycleScope.launch {
+                SessaoApp.sair(applicationContext)
+                dialog.dismiss()
+                SessaoApp.exigirLogin(this@MeuPerfilActivity, "Você saiu da sua conta neste aparelho.")
             }
-
-            startActivity(intent)
-            finish()
         }
 
         dialog.show()
@@ -141,34 +142,18 @@ class MeuPerfilActivity : AppCompatActivity() {
 
             try {
 
-                val resposta = loginRepository.buscarPerfil()
-                val usuario = resposta.usuario
-
-                if (usuario == null) {
-
-                    MensagemHelper.erro(
-                        this@MeuPerfilActivity,
-                        "Não foi possível encontrar os dados do perfil."
-                    )
-
-                    return@launch
-                }
-
-                findViewById<TextView>(
-                    R.id.txtNomePerfil
-                ).text = usuario.get("nome")?.asString
-                    ?: "Não informado"
-
-                findViewById<TextView>(
-                    R.id.txtEmailPerfil
-                ).text = usuario.get("email")?.asString
-                    ?: "Não informado"
+                val conta = SessaoApp.conta(this@MeuPerfilActivity)
+                findViewById<TextView>(R.id.txtNomePerfil).text = conta.nome
+                findViewById<TextView>(R.id.txtEmailPerfil).text = conta.email.ifBlank { "Não informado" }
 
             } catch (erro: CancellationException) {
                 throw erro
 
             } catch (erro: Exception) {
-
+                if (SessaoApp.expirou(erro)) {
+                    SessaoApp.exigirLogin(this@MeuPerfilActivity)
+                    return@launch
+                }
                 MensagemHelper.erro(
                     this@MeuPerfilActivity,
                     erro.message
@@ -298,7 +283,10 @@ class MeuPerfilActivity : AppCompatActivity() {
                     throw erro
 
                 } catch (erro: Exception) {
-
+                    if (SessaoApp.expirou(erro)) {
+                        SessaoApp.exigirLogin(this@MeuPerfilActivity)
+                        return@launch
+                    }
                     MensagemHelper.erro(
                         this@MeuPerfilActivity,
                         erro.message
@@ -503,7 +491,7 @@ class MeuPerfilActivity : AppCompatActivity() {
 
                 btnSalvar.isEnabled = false
                 btnCancelar.isEnabled = false
-                btnSalvar.text = "SALVANDO..."
+                btnSalvar.text = "Salvando…"
 
                 try {
 
@@ -566,7 +554,10 @@ class MeuPerfilActivity : AppCompatActivity() {
                     throw erro
 
                 } catch (erro: Exception) {
-
+                    if (SessaoApp.expirou(erro)) {
+                        SessaoApp.exigirLogin(this@MeuPerfilActivity)
+                        return@launch
+                    }
                     MensagemHelper.erro(
                         this@MeuPerfilActivity,
                         erro.message
@@ -577,7 +568,7 @@ class MeuPerfilActivity : AppCompatActivity() {
 
                     btnSalvar.isEnabled = true
                     btnCancelar.isEnabled = true
-                    btnSalvar.text = "SALVAR"
+                    btnSalvar.text = "Salvar senha"
                 }
             }
         }

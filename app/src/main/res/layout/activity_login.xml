@@ -1,143 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
+    android:layout_height="match_parent"
+    android:background="@color/kiora_background">
     <!-- ========================================================= -->
     <!-- FUNDO DA TELA                                             -->
     <!-- Utiliza o mesmo fundo da página principal do Kiora.      -->
     <!-- ========================================================= -->
     <ImageView
-        android:id="@+id/imgFundoLogin"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/fundo"
-        android:scaleType="centerCrop"
-        android:contentDescription="@null" />
-
+        android:src="@color/kiora_background"
+        android:importantForAccessibility="no"
+        android:contentDescription="@null"
+        android:id="@+id/imgFundoLogin"/>
     <!-- ========================================================= -->
     <!-- ÁREA DE CONTEÚDO                                          -->
     <!-- ========================================================= -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
-
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:scrollbars="none">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
             android:padding="24dp">
-
+            <ImageButton
+                android:id="@+id/btnVoltarLogin"
+                style="@style/Kiora.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_voltar"
+                android:contentDescription="Voltar"/>
             <!-- ================================================= -->
             <!-- LOGO KIORA                                         -->
             <!-- Mesmo arquivo utilizado na página principal.      -->
             <!-- ================================================= -->
             <ImageView
-                android:id="@+id/imgLogoLogin"
-                android:layout_width="220dp"
-                android:layout_height="220dp"
-                android:layout_marginTop="50dp"
-                android:src="@drawable/logo"
-                android:scaleType="fitCenter"
-                android:contentDescription="Logo Kiora" />
-
+                android:layout_width="160dp"
+                android:layout_height="64dp"
+                android:layout_marginTop="20dp"
+                android:src="@drawable/kiora_wordmark"
+                android:scaleType="fitStart"
+                android:contentDescription="Kiora Japanese Cuisine"
+                android:id="@+id/imgLogoLogin"/>
             <!-- Título -->
             <TextView
-                android:layout_width="wrap_content"
+                style="@style/Kiora.Text.Eyebrow"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Bem-vindo!!"
-                android:textColor="#D9B27A"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
+                android:text="SEU LUGAR NA KIORA"
+                android:layout_marginTop="32dp"/>
+            <TextView
+                style="@style/Kiora.Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Bom ter você\nde volta."
+                android:layout_marginTop="8dp"
+                android:accessibilityHeading="true"/>
+            <TextView
+                style="@style/Kiora.Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Entre para acompanhar suas reservas e cuidar da sua próxima visita."
+                android:layout_marginTop="12dp"
+                android:textColor="@color/kiora_text_secondary"/>
             <!-- Campo E-mail -->
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="E-mail"
+                android:labelFor="@id/edtEmail"
+                android:layout_marginTop="32dp"/>
             <EditText
+                style="@style/Kiora.Input"
                 android:id="@+id/edtEmail"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="25dp"
-                android:hint="E-mail"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="seuemail@exemplo.com"
                 android:inputType="textEmailAddress"
-                android:drawableStart="@drawable/ic_email"
-                android:drawablePadding="12dp"
-                android:padding="16dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA" />
-
+                android:singleLine="true"
+                android:imeOptions="actionNext"
+                android:autofillHints="emailAddress"/>
             <!-- Campo Senha -->
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Senha"
+                android:labelFor="@id/edtSenha"
+                android:layout_marginTop="20dp"/>
             <EditText
+                style="@style/Kiora.Input"
                 android:id="@+id/edtSenha"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="12dp"
-                android:hint="Senha"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Sua senha"
                 android:inputType="textPassword"
-                android:drawableStart="@drawable/ic_senha"
+                android:singleLine="true"
+                android:imeOptions="actionDone"
                 android:drawableEnd="@drawable/ic_mostrar_senha"
+                android:drawableTint="@color/kiora_gold"
                 android:drawablePadding="12dp"
-                android:padding="16dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA" />
-
-            <!-- Botão Entrar -->
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnEntrarLogin"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginTop="25dp"
-                android:text="ENTRAR"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:background="@drawable/bg_botao_kiora"
-                android:backgroundTint="@null" />
-
+                android:autofillHints="password"/>
             <!-- Esqueci minha senha -->
             <TextView
+                style="@style/Kiora.Text.Label"
                 android:id="@+id/txtEsqueciSenha"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:minHeight="48dp"
+                android:gravity="center"
                 android:text="Esqueci minha senha"
-                android:textColor="#D9B27A"
-                android:textSize="14sp"
+                android:textColor="@color/kiora_gold"
+                android:background="?attr/selectableItemBackground"
                 android:clickable="true"
-                android:focusable="true" />
-
+                android:focusable="true"
+                android:layout_gravity="end"
+                android:paddingStart="12dp"
+                android:paddingEnd="0dp"/>
+            <!-- Botão Entrar -->
+            <androidx.appcompat.widget.AppCompatButton
+                style="@style/Kiora.Button.Primary"
+                android:id="@+id/btnEntrarLogin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Entrar na minha conta"/>
             <!-- Texto para cadastro -->
             <TextView
-                android:layout_width="wrap_content"
+                style="@style/Kiora.Text.Caption"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="30dp"
-                android:text="Ainda não possui uma conta?"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp" />
-
+                android:text="Sua primeira visita por aqui?"
+                android:layout_marginTop="28dp"
+                android:gravity="center"/>
             <!-- Botão Cadastrar -->
             <androidx.appcompat.widget.AppCompatButton
+                style="@style/Kiora.Button.Secondary"
                 android:id="@+id/btnCadastrarLogin"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="CADASTRAR"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:background="@drawable/bg_botao_kiora"
-                android:backgroundTint="@null" />
-
+                android:text="Criar uma conta"/>
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="24dp"/>
         </LinearLayout>
-
     </ScrollView>
-
 </FrameLayout>

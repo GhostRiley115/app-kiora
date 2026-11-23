@@ -77,7 +77,7 @@ class MinhasReservasAdapter(
 
         // Quantidade de pessoas.
         holder.txtQuantidade.text =
-            "Quantidade de pessoas: ${reserva.pessoas}"
+            "${reserva.pessoas} ${if (reserva.pessoas == 1) "pessoa" else "pessoas"}"
 
         // Reutiliza o TextView existente para o código.
         holder.txtObservacoes.text =
@@ -101,6 +101,16 @@ class MinhasReservasAdapter(
                 append("\nMesa: $it")
             }
         }
+
+        holder.txtStatus.setTextColor(
+            holder.itemView.context.getColor(
+                when (reserva.situacao) {
+                    3, 4 -> R.color.kiora_success
+                    5, 6 -> R.color.kiora_text_secondary
+                    else -> R.color.kiora_gold
+                }
+            )
+        )
 
         // A API decide se a reserva pode ser cancelada.
         val permiteCancelar =

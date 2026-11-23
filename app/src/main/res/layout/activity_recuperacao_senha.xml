@@ -1,100 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
+    android:layout_height="match_parent"
+    android:background="@color/kiora_background">
     <!-- Fundo original do Kiora -->
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/fundo"
-        android:scaleType="centerCrop"
-        android:contentDescription="@null" />
-
+        android:src="@color/kiora_background"
+        android:importantForAccessibility="no"
+        android:contentDescription="@null"/>
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
-
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:scrollbars="none">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
             android:padding="24dp">
-
+            <!-- Voltar ao login -->
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:id="@+id/txtVoltarLoginRecuperacao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
+                android:text="‹ Voltar ao login"
+                android:textColor="@color/kiora_gold"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingStart="0dp"
+                android:paddingEnd="16dp"/>
             <!-- Logo do restaurante -->
             <ImageView
-                android:layout_width="180dp"
-                android:layout_height="180dp"
-                android:layout_marginTop="30dp"
-                android:src="@drawable/logo"
-                android:scaleType="fitCenter"
-                android:contentDescription="Logo Kiora" />
-
+                android:layout_width="160dp"
+                android:layout_height="64dp"
+                android:layout_marginTop="20dp"
+                android:src="@drawable/kiora_wordmark"
+                android:scaleType="fitStart"
+                android:contentDescription="Kiora Japanese Cuisine"/>
             <!-- Título -->
             <TextView
+                style="@style/Kiora.Text.Eyebrow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:text="RECUPERAR SENHA"
-                android:textColor="#D9B27A"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
+                android:text="ACESSO À SUA CONTA"
+                android:layout_marginTop="32dp"/>
+            <TextView
+                style="@style/Kiora.Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Vamos recuperar\nseu acesso."
+                android:layout_marginTop="8dp"
+                android:accessibilityHeading="true"/>
+            <TextView
+                style="@style/Kiora.Text.Caption"
+                android:id="@+id/txtEtapaRecuperacao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Etapa 1 de 3 · Seu e-mail"
+                android:textColor="@color/kiora_gold"
+                android:accessibilityLiveRegion="polite"/>
             <!-- Orientação dinâmica -->
             <TextView
-                android:id="@+id/txtInstrucaoRecuperacao"
+                style="@style/Kiora.Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center"
                 android:text="Informe o e-mail cadastrado para receber um código de recuperação."
-                android:textColor="#FFFFFF"
-                android:textSize="15sp" />
-
+                android:id="@+id/txtInstrucaoRecuperacao"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/kiora_text_secondary"
+                android:accessibilityLiveRegion="polite"/>
             <!-- ETAPA 1: EMAIL -->
             <LinearLayout
                 android:id="@+id/layoutEtapaEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
-
+                <TextView
+                    style="@style/Kiora.Text.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="E-mail cadastrado"
+                    android:labelFor="@id/edtEmailRecuperacao"
+                    android:layout_marginTop="32dp"/>
                 <EditText
+                    style="@style/Kiora.Input"
                     android:id="@+id/edtEmailRecuperacao"
                     android:layout_width="match_parent"
-                    android:layout_height="55dp"
-                    android:layout_marginTop="28dp"
-                    android:hint="E-mail cadastrado"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="seuemail@exemplo.com"
                     android:inputType="textEmailAddress"
-                    android:autofillHints="emailAddress"
-                    android:drawableStart="@drawable/ic_email"
-                    android:drawablePadding="12dp"
-                    android:padding="16dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#AAAAAA"
-                    android:singleLine="true" />
-
+                    android:singleLine="true"
+                    android:imeOptions="actionDone"
+                    android:autofillHints="emailAddress"/>
                 <androidx.appcompat.widget.AppCompatButton
+                    style="@style/Kiora.Button.Primary"
                     android:id="@+id/btnSolicitarCodigo"
                     android:layout_width="match_parent"
-                    android:layout_height="55dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:text="ENVIAR CÓDIGO"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:background="@drawable/bg_botao_kiora"
-                    android:backgroundTint="@null" />
-
+                    android:text="Enviar código"/>
             </LinearLayout>
-
             <!-- ETAPA 2: VALIDAR CÓDIGO -->
             <LinearLayout
                 android:id="@+id/layoutEtapaCodigo"
@@ -102,51 +118,48 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone">
-
+                <TextView
+                    style="@style/Kiora.Text.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Código de verificação"
+                    android:labelFor="@id/edtCodigoRecuperacao"
+                    android:layout_marginTop="32dp"/>
                 <EditText
+                    style="@style/Kiora.Input"
                     android:id="@+id/edtCodigoRecuperacao"
                     android:layout_width="match_parent"
-                    android:layout_height="55dp"
-                    android:layout_marginTop="28dp"
-                    android:hint="Código de 6 dígitos"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="000000"
                     android:inputType="number"
-                    android:maxLength="6"
                     android:singleLine="true"
+                    android:imeOptions="actionDone"
+                    android:maxLength="6"
                     android:gravity="center"
-                    android:padding="12dp"
-                    android:letterSpacing="0.15"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#AAAAAA"
-                    android:textSize="20sp" />
-
+                    android:letterSpacing="0.2"
+                    android:textSize="24sp"/>
                 <androidx.appcompat.widget.AppCompatButton
+                    style="@style/Kiora.Button.Primary"
                     android:id="@+id/btnValidarCodigo"
                     android:layout_width="match_parent"
-                    android:layout_height="55dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:text="VALIDAR CÓDIGO"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:background="@drawable/bg_botao_kiora"
-                    android:backgroundTint="@null" />
-
+                    android:text="Validar código"/>
                 <TextView
+                    style="@style/Kiora.Text.Label"
                     android:id="@+id/txtReenviarCodigo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
+                    android:minHeight="48dp"
                     android:gravity="center"
                     android:text="Solicitar novo código"
-                    android:textColor="#D9B27A"
-                    android:textSize="14sp"
+                    android:textColor="@color/kiora_gold"
+                    android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true" />
-
+                    android:focusable="true"
+                    android:layout_marginTop="12dp"/>
             </LinearLayout>
-
             <!-- ETAPA 3: NOVA SENHA -->
             <LinearLayout
                 android:id="@+id/layoutEtapaNovaSenha"
@@ -154,69 +167,61 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone">
-
+                <TextView
+                    style="@style/Kiora.Text.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nova senha"
+                    android:labelFor="@id/edtNovaSenhaRecuperacao"
+                    android:layout_marginTop="32dp"/>
                 <EditText
+                    style="@style/Kiora.Input"
                     android:id="@+id/edtNovaSenhaRecuperacao"
                     android:layout_width="match_parent"
-                    android:layout_height="55dp"
-                    android:layout_marginTop="28dp"
-                    android:hint="Nova senha"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Crie sua nova senha"
                     android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:imeOptions="actionNext"
                     android:autofillHints="newPassword"
-                    android:maxLength="128"
-                    android:drawableStart="@drawable/ic_senha"
-                    android:drawablePadding="12dp"
-                    android:padding="16dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#AAAAAA" />
-
+                    android:maxLength="128"/>
+                <TextView
+                    style="@style/Kiora.Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Pelo menos 8 caracteres, incluindo letra e número."
+                    android:layout_marginTop="8dp"/>
+                <TextView
+                    style="@style/Kiora.Text.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Confirme a nova senha"
+                    android:labelFor="@id/edtConfirmarSenhaRecuperacao"
+                    android:layout_marginTop="20dp"/>
                 <EditText
+                    style="@style/Kiora.Input"
                     android:id="@+id/edtConfirmarSenhaRecuperacao"
                     android:layout_width="match_parent"
-                    android:layout_height="55dp"
-                    android:layout_marginTop="14dp"
-                    android:hint="Confirmar nova senha"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Repita a nova senha"
                     android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:imeOptions="actionDone"
                     android:autofillHints="newPassword"
-                    android:maxLength="128"
-                    android:drawableStart="@drawable/ic_senha"
-                    android:drawablePadding="12dp"
-                    android:padding="16dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#AAAAAA" />
-
+                    android:maxLength="128"/>
                 <androidx.appcompat.widget.AppCompatButton
+                    style="@style/Kiora.Button.Primary"
                     android:id="@+id/btnRedefinirSenha"
                     android:layout_width="match_parent"
-                    android:layout_height="55dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:text="REDEFINIR SENHA"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:background="@drawable/bg_botao_kiora"
-                    android:backgroundTint="@null" />
-
+                    android:text="Salvar nova senha"/>
             </LinearLayout>
-
-            <!-- Voltar ao login -->
-            <TextView
-                android:id="@+id/txtVoltarLoginRecuperacao"
+            <Space
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="28dp"
-                android:gravity="center"
-                android:text="VOLTAR AO LOGIN"
-                android:textColor="#D9B27A"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:clickable="true"
-                android:focusable="true" />
-
+                android:layout_height="24dp"/>
         </LinearLayout>
-
     </ScrollView>
-
 </FrameLayout>

@@ -13,10 +13,10 @@ import android.widget.Toast
 // Centraliza as mensagens rápidas com a identidade visual do Kiora.
 object MensagemHelper {
 
-    private const val DOURADO = "#D9B27A"
-    private const val FUNDO = "#1C1C1C"
-    private const val BRANCO = "#FFFFFF"
-    private const val VERMELHO = "#7D1F1F"
+    private const val DOURADO = "#D8BA84"
+    private const val FUNDO = "#1B1B18"
+    private const val BRANCO = "#F7F3EA"
+    private const val VERMELHO = "#FFB4AA"
 
     fun sucesso(contexto: Context, mensagem: String) {
         exibir(contexto, mensagem, DOURADO)
@@ -41,18 +41,18 @@ object MensagemHelper {
         fun dp(valor: Int): Int = (valor * densidade).toInt()
 
         val fundo = GradientDrawable().apply {
-            setColor(Color.rgb(28, 28, 28))
+            setColor(Color.parseColor(FUNDO))
             cornerRadius = dp(14).toFloat()
             setStroke(
-                dp(2),
+                dp(1),
                 Color.parseColor(corDetalhe)
             )
         }
 
         val texto = TextView(contexto).apply {
             text = mensagem
-            setTextColor(Color.WHITE)
-            textSize = 15f
+            setTextColor(Color.parseColor(BRANCO))
+            textSize = 16f
             typeface = Typeface.create(
                 "sans-serif-medium",
                 Typeface.NORMAL

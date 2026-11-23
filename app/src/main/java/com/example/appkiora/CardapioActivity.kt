@@ -2,6 +2,8 @@
 package com.example.appkiora
 
 import android.os.Bundle
+import com.example.appkiora.cardapio.OrganizacaoCardapio
+import com.example.appkiora.cardapio.SecaoCardapio
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -9,15 +11,16 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import coil.load
 import kotlinx.coroutines.CancellationException
@@ -55,6 +58,9 @@ class CardapioActivity : AppCompatActivity() {
     private var categoriaSelecionadaId: Int? = null
     private var colecaoSelecionada: String? = null
 
+    private val selecoesVisuais =
+        mutableListOf<Pair<AppCompatButton, () -> Boolean>>()
+
     private val formatoMoeda = NumberFormat.getCurrencyInstance(
         Locale("pt", "BR")
     )
@@ -62,7 +68,7 @@ class CardapioActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        KioraUi.barras(this)
         setContentView(R.layout.activity_cardapio)
 
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -83,10 +89,21 @@ class CardapioActivity : AppCompatActivity() {
             insets
         }
 
+        categoriaSelecionadaId = savedInstanceState?.getInt("categoriaSelecionada", -1)?.takeIf { it > 0 }
+        colecaoSelecionada = savedInstanceState?.getString("colecaoSelecionada")
         inicializarComponentes()
+        findViewById<android.widget.ImageButton>(
+            R.id.btnVoltarCardapio
+        ).setOnClickListener { finish() }
         configurarOrdenacao()
         configurarFiltros()
         carregarCategorias()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("categoriaSelecionada", categoriaSelecionadaId ?: -1)
+        outState.putString("colecaoSelecionada", colecaoSelecionada)
+        super.onSaveInstanceState(outState)
     }
 
     // Localiza os componentes do layout.
@@ -142,12 +159,12 @@ class CardapioActivity : AppCompatActivity() {
 
         val adapter = ArrayAdapter(
             this,
-            android.R.layout.simple_spinner_item,
+            R.layout.kiora_catalogo_spinner_item,
             opcoes
         )
 
         adapter.setDropDownViewResource(
-            android.R.layout.simple_spinner_dropdown_item
+            R.layout.kiora_catalogo_spinner_dropdown
         )
 
         spnOrdenacao.adapter = adapter
@@ -156,14 +173,46 @@ class CardapioActivity : AppCompatActivity() {
     // Configura o botão de aplicação dos filtros.
     private fun configurarFiltros() {
 
+        val painel = findViewById<LinearLayout>(
+            R.id.layoutFiltrosAvancadosCardapio
+        )
+        val expandir = findViewById<AppCompatButton>(
+            R.id.btnExpandirFiltrosCardapio
+        )
+        ViewCompat.setStateDescription(expandir, "Recolhido")
+        expandir.setOnClickListener {
+            val abrir = painel.visibility != View.VISIBLE
+            painel.visibility = if (abrir) View.VISIBLE else View.GONE
+            expandir.text = if (abrir) "Recolher filtros" else "Filtrar e ordenar"
+            ViewCompat.setStateDescription(
+                expandir,
+                if (abrir) "Expandido" else "Recolhido"
+            )
+        }
+
+        findViewById<AppCompatButton>(R.id.btnTentarCardapio)
+            .setOnClickListener { carregarCategorias() }
+
+        edtBusca.setOnEditorActionListener { _, acao, _ ->
+            if (acao == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                findViewById<AppCompatButton>(R.id.btnAplicarFiltros).performClick()
+                true
+            } else false
+        }
+
         findViewById<AppCompatButton>(R.id.btnAplicarFiltros)
             .setOnClickListener {
+                (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+                    ?.hideSoftInputFromWindow(edtBusca.windowToken, 0)
+                currentFocus?.clearFocus()
                 carregarProdutos()
             }
     }
 
     // Consulta as categorias e prepara os botões.
     private fun carregarCategorias() {
+
+        mostrarCarregamento()
 
         lifecycleScope.launch {
 
@@ -194,19 +243,12 @@ class CardapioActivity : AppCompatActivity() {
     private fun criarBotoesColecoes() {
 
         containerColecoes.removeAllViews()
+        selecoesVisuais.clear()
 
         adicionarBotao(
             containerColecoes,
-            "Todos os produtos"
-        ) {
-            categoriaSelecionadaId = null
-            colecaoSelecionada = null
-            carregarProdutos()
-        }
-
-        adicionarBotao(
-            containerColecoes,
-            "Mais pedidos"
+            "Mais pedidos",
+            { colecaoSelecionada == "mais-pedidos" }
         ) {
             categoriaSelecionadaId = null
             colecaoSelecionada = "mais-pedidos"
@@ -215,16 +257,8 @@ class CardapioActivity : AppCompatActivity() {
 
         adicionarBotao(
             containerColecoes,
-            "Combos"
-        ) {
-            categoriaSelecionadaId = null
-            colecaoSelecionada = "combos"
-            carregarProdutos()
-        }
-
-        adicionarBotao(
-            containerColecoes,
-            "Promoções"
+            "Promoções",
+            { colecaoSelecionada == "promocoes" }
         ) {
             categoriaSelecionadaId = null
             colecaoSelecionada = "promocoes"
@@ -239,11 +273,35 @@ class CardapioActivity : AppCompatActivity() {
 
         containerCategorias.removeAllViews()
 
-        categorias.forEach { categoria ->
+        adicionarBotao(
+            containerCategorias,
+            "Todos",
+            { categoriaSelecionadaId == null && colecaoSelecionada == null }
+        ) {
+            categoriaSelecionadaId = null
+            colecaoSelecionada = null
+            carregarProdutos()
+        }
+
+        adicionarBotao(
+            containerCategorias,
+            "Combos",
+            { colecaoSelecionada == "combos" }
+        ) {
+            categoriaSelecionadaId = null
+            colecaoSelecionada = "combos"
+            carregarProdutos()
+        }
+
+        categorias.filterNot { OrganizacaoCardapio.nomeCategoria(it.nome) == "Combos" }
+            .sortedWith(compareBy<Categoria> { OrganizacaoCardapio.ordem(it.nome) }
+                .thenBy { OrganizacaoCardapio.normalizar(it.nome) })
+            .forEach { categoria ->
 
             adicionarBotao(
                 containerCategorias,
-                categoria.nome
+                OrganizacaoCardapio.nomeCategoria(categoria.nome),
+                { categoriaSelecionadaId == categoria.id && colecaoSelecionada == null }
             ) {
                 colecaoSelecionada = null
                 categoriaSelecionadaId = categoria.id
@@ -256,19 +314,34 @@ class CardapioActivity : AppCompatActivity() {
     private fun adicionarBotao(
         container: LinearLayout,
         texto: String,
+        selecionado: () -> Boolean,
         acao: () -> Unit
     ) {
 
         val botao = AppCompatButton(this).apply {
 
-            text = texto.uppercase(Locale("pt", "BR"))
+            text = texto
             textSize = 14f
 
-            setTextColor(android.graphics.Color.WHITE)
-            setBackgroundResource(R.drawable.bg_botao_kiora)
+            setTextColor(android.content.res.ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
+                intArrayOf(
+                    ContextCompat.getColor(context, R.color.kiora_background),
+                    ContextCompat.getColor(context, R.color.kiora_text)
+                )
+            ))
+            setBackgroundResource(R.drawable.kiora_catalogo_chip)
 
             backgroundTintList = null
             isAllCaps = false
+            minHeight = 48.dp()
+            minimumHeight = 48.dp()
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(18.dp(), 10.dp(), 18.dp(), 10.dp())
+            typeface = android.graphics.Typeface.create(
+                "sans-serif-medium", android.graphics.Typeface.NORMAL
+            )
 
             setOnClickListener {
                 acao()
@@ -276,27 +349,44 @@ class CardapioActivity : AppCompatActivity() {
         }
 
         val parametros = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            55.dp()
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
 
-            bottomMargin = 12.dp()
-            marginStart = 16.dp()
-            marginEnd = 16.dp()
+            marginEnd = 8.dp()
         }
 
+        selecoesVisuais.add(botao to selecionado)
         container.addView(botao, parametros)
+    }
+
+    private fun atualizarSelecaoVisual() {
+        selecoesVisuais.forEach { (botao, selecionado) ->
+            botao.isSelected = selecionado()
+            ViewCompat.setStateDescription(
+                botao, if (botao.isSelected) "Selecionado" else "Não selecionado"
+            )
+        }
+    }
+
+    private fun mostrarCarregamento() {
+        findViewById<TextView>(R.id.txtQuantidadeResultadosCardapio).text = ""
+        findViewById<ProgressBar>(R.id.progressoCardapio).visibility = View.VISIBLE
+        findViewById<AppCompatButton>(R.id.btnTentarCardapio).visibility = View.GONE
+        txtMensagem.text = "Preparando o cardápio…"
+        txtMensagem.visibility = View.VISIBLE
     }
 
     // Consulta os produtos aplicando os filtros selecionados.
     private fun carregarProdutos() {
 
         carregamentoProdutosJob?.cancel()
+        atualizarSelecaoVisual()
+        mostrarCarregamento()
 
         containerProdutos.removeAllViews()
         containerProdutos.visibility = View.VISIBLE
 
-        txtMensagem.visibility = View.GONE
         txtPeriodoMaisPedidos.visibility = View.GONE
 
         val busca = edtBusca.text.toString()
@@ -343,7 +433,7 @@ class CardapioActivity : AppCompatActivity() {
                     somentePromocoes = somentePromocoes
                 )
 
-                txtTituloResultados.text = resposta.titulo
+                txtTituloResultados.text = if (categoriaId == null && colecao == null) "Cardápio completo" else resposta.titulo
 
                 if (!resposta.periodoMaisPedidos.isNullOrBlank()) {
 
@@ -363,7 +453,11 @@ class CardapioActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                if (resposta.produtos.isEmpty()) {
+                val produtosExibidos = if (categoriaId != null) resposta.produtos.filterNot { it.ehCombo } else resposta.produtos
+                findViewById<TextView>(R.id.txtQuantidadeResultadosCardapio).text =
+                    "${produtosExibidos.size} " + if (produtosExibidos.size == 1) "produto encontrado" else "produtos encontrados"
+
+                if (produtosExibidos.isEmpty()) {
 
                     exibirMensagem(
                         "Nenhum produto encontrado com os filtros selecionados."
@@ -372,7 +466,7 @@ class CardapioActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                exibirProdutos(resposta.produtos)
+                exibirProdutos(produtosExibidos, categoriaId == null && colecao == null && ordenacao == "padrao")
 
             } catch (erro: CancellationException) {
                 throw erro
@@ -388,109 +482,129 @@ class CardapioActivity : AppCompatActivity() {
     }
 
     // Exibe os produtos retornados pela API.
-    private fun exibirProdutos(produtos: List<Produto>) {
+    private fun exibirProdutos(produtos: List<Produto>, separarCategorias: Boolean) {
 
+        findViewById<ProgressBar>(R.id.progressoCardapio).visibility = View.GONE
+        findViewById<AppCompatButton>(R.id.btnTentarCardapio).visibility = View.GONE
+        txtMensagem.visibility = View.GONE
         containerProdutos.removeAllViews()
 
-        produtos.forEach { produto ->
+        val secoes = if (separarCategorias) OrganizacaoCardapio.secoes(produtos) else listOf(SecaoCardapio("", produtos))
+        secoes.forEach { secao ->
+            if (separarCategorias) {
+                val cabecalho = layoutInflater.inflate(R.layout.item_secao_cardapio, containerProdutos, false)
+                cabecalho.findViewById<TextView>(R.id.txtTituloSecaoCardapio).text = secao.titulo
+                cabecalho.findViewById<TextView>(R.id.txtQuantidadeSecaoCardapio).text =
+                    "${secao.produtos.size} " + if (secao.produtos.size == 1) "opção" else "opções"
+                containerProdutos.addView(cabecalho)
+            }
+            secao.produtos.forEach { produto ->
 
-            val itemProduto = layoutInflater.inflate(
-                R.layout.item_produto_cardapio,
-                containerProdutos,
-                false
-            )
-
-            val imgProduto = itemProduto.findViewById<ImageView>(
-                R.id.imgProduto
-            )
-
-            val txtCombo = itemProduto.findViewById<TextView>(
-                R.id.txtComboProduto
-            )
-
-            val txtNome = itemProduto.findViewById<TextView>(
-                R.id.txtNomeProduto
-            )
-
-            val txtDescricao = itemProduto.findViewById<TextView>(
-                R.id.txtDescricaoProduto
-            )
-
-            val txtPrecoOriginal = itemProduto.findViewById<TextView>(
-                R.id.txtPrecoOriginalProduto
-            )
-
-            val txtDesconto = itemProduto.findViewById<TextView>(
-                R.id.txtDescontoProduto
-            )
-
-            val txtPreco = itemProduto.findViewById<TextView>(
-                R.id.txtPrecoProduto
-            )
-
-            val txtDisponibilidade =
-                itemProduto.findViewById<TextView>(
-                    R.id.txtDisponibilidadeProduto
+                val itemProduto = layoutInflater.inflate(
+                    R.layout.item_produto_cardapio,
+                    containerProdutos,
+                    false
                 )
 
-            // Apresenta as informações principais.
-            txtNome.text = produto.nome
-            txtDescricao.text = produto.descricao
-            txtPreco.text = formatoMoeda.format(produto.preco)
+                val imgProduto = itemProduto.findViewById<ImageView>(
+                    R.id.imgProduto
+                )
 
-            // Carrega a imagem recebida da API.
-            val imagem = produto.imagemUrl
+                val txtCombo = itemProduto.findViewById<TextView>(
+                    R.id.txtComboProduto
+                )
 
-            if (!imagem.isNullOrBlank()) {
+                val txtNome = itemProduto.findViewById<TextView>(
+                    R.id.txtNomeProduto
+                )
 
-                imgProduto.visibility = View.VISIBLE
-                imgProduto.load(montarUrlImagem(imagem))
+                val txtDescricao = itemProduto.findViewById<TextView>(
+                    R.id.txtDescricaoProduto
+                )
 
-            } else {
-                imgProduto.visibility = View.GONE
-            }
+                val txtPrecoOriginal = itemProduto.findViewById<TextView>(
+                    R.id.txtPrecoOriginalProduto
+                )
 
-            // Identifica os combos.
-            if (produto.ehCombo) {
+                val txtDesconto = itemProduto.findViewById<TextView>(
+                    R.id.txtDescontoProduto
+                )
+
+                val txtPreco = itemProduto.findViewById<TextView>(
+                    R.id.txtPrecoProduto
+                )
+
+                val txtDisponibilidade =
+                    itemProduto.findViewById<TextView>(
+                        R.id.txtDisponibilidadeProduto
+                    )
+
+                // Apresenta as informações principais.
+                txtNome.text = produto.nome
+                txtDescricao.text = produto.descricao
+                txtPreco.text = formatoMoeda.format(produto.preco)
+
+                // Carrega a imagem recebida da API.
+                val imagem = produto.imagemUrl
+
+                if (!imagem.isNullOrBlank()) {
+
+                    imgProduto.visibility = View.VISIBLE
+                    imgProduto.load(montarUrlImagem(imagem)) {
+                        crossfade(true)
+                        placeholder(R.drawable.kiora_product_placeholder)
+                        error(R.drawable.kiora_product_placeholder)
+                    }
+
+                } else {
+                    imgProduto.visibility = View.VISIBLE
+                    imgProduto.setImageResource(R.drawable.kiora_product_placeholder)
+                }
+
+                // Identifica os combos.
+                txtCombo.text = if (produto.ehCombo) "COMBO KIORA"
+                    else OrganizacaoCardapio.categoria(produto).uppercase(Locale("pt", "BR"))
                 txtCombo.visibility = View.VISIBLE
-            } else {
-                txtCombo.visibility = View.GONE
+
+                // Apresenta o preço original e o desconto.
+                if (produto.descontoPercentual > 0) {
+
+                    txtPrecoOriginal.text =
+                        "De: ${formatoMoeda.format(produto.precoOriginal)}"
+
+                    txtPrecoOriginal.visibility = View.VISIBLE
+
+                    txtDesconto.text =
+                        "${produto.descontoPercentual}% de desconto"
+
+                    txtDesconto.visibility = View.VISIBLE
+
+                } else {
+
+                    txtPrecoOriginal.visibility = View.GONE
+                    txtDesconto.visibility = View.GONE
+                }
+
+                // Apresenta a disponibilidade do produto.
+                txtDisponibilidade.text = if (produto.disponivel) {
+                    "Disponível"
+                } else {
+                    "Indisponível"
+                }
+                txtDisponibilidade.setTextColor(ContextCompat.getColor(
+                    this,
+                    if (produto.disponivel) R.color.kiora_success else R.color.kiora_text_secondary
+                ))
+
+                // Abre os detalhes ao tocar no cartão.
+                itemProduto.findViewById<LinearLayout>(
+                    R.id.cardProduto
+                ).setOnClickListener {
+                    abrirDetalhesProduto(produto.id)
+                }
+
+                containerProdutos.addView(itemProduto)
             }
-
-            // Apresenta o preço original e o desconto.
-            if (produto.descontoPercentual > 0) {
-
-                txtPrecoOriginal.text =
-                    "De: ${formatoMoeda.format(produto.precoOriginal)}"
-
-                txtPrecoOriginal.visibility = View.VISIBLE
-
-                txtDesconto.text =
-                    "${produto.descontoPercentual}% de desconto"
-
-                txtDesconto.visibility = View.VISIBLE
-
-            } else {
-
-                txtPrecoOriginal.visibility = View.GONE
-                txtDesconto.visibility = View.GONE
-            }
-
-            // Apresenta a disponibilidade do produto.
-            txtDisponibilidade.text = if (produto.disponivel) {
-                "Disponível"
-            } else {
-                "Indisponível"
-            }
-
-            // Abre os detalhes ao tocar no cartão.
-            itemProduto.findViewById<LinearLayout>(
-                R.id.cardProduto
-            ).setOnClickListener {
-                abrirDetalhesProduto(produto.id)
-            }
-
-            containerProdutos.addView(itemProduto)
         }
     }
 
@@ -512,11 +626,14 @@ class CardapioActivity : AppCompatActivity() {
         }
 
         val indicador = android.widget.ProgressBar(this)
+        indicador.indeterminateTintList = android.content.res.ColorStateList.valueOf(
+            ContextCompat.getColor(this, R.color.kiora_gold)
+        )
 
         val mensagemCarregamento = TextView(this).apply {
             text = "Carregando detalhes do produto..."
             textSize = 16f
-            setTextColor(android.graphics.Color.WHITE)
+            setTextColor(ContextCompat.getColor(context, R.color.kiora_text))
             setPadding(dp(16), 0, 0, 0)
         }
 
@@ -628,10 +745,15 @@ class CardapioActivity : AppCompatActivity() {
         if (!imagem.isNullOrBlank()) {
 
             imgDetalhes.visibility = View.VISIBLE
-            imgDetalhes.load(montarUrlImagem(imagem))
+            imgDetalhes.load(montarUrlImagem(imagem)) {
+                crossfade(true)
+                placeholder(R.drawable.kiora_product_placeholder)
+                error(R.drawable.kiora_product_placeholder)
+            }
 
         } else {
-            imgDetalhes.visibility = View.GONE
+            imgDetalhes.visibility = View.VISIBLE
+            imgDetalhes.setImageResource(R.drawable.kiora_product_placeholder)
         }
 
         // Identifica os combos.
@@ -666,6 +788,10 @@ class CardapioActivity : AppCompatActivity() {
         } else {
             "Indisponível"
         }
+        txtDisponibilidade.setTextColor(ContextCompat.getColor(
+            this,
+            if (produto.disponivel) R.color.kiora_success else R.color.kiora_text_secondary
+        ))
 
         // Cria o diálogo com o layout personalizado.
         val dialog = AlertDialog.Builder(this)
@@ -685,6 +811,14 @@ class CardapioActivity : AppCompatActivity() {
             resources.displayMetrics.widthPixels - 32.dp(),
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
+        val alturaMaxima = (resources.displayMetrics.heightPixels * 0.84f).toInt()
+        conteudo.post {
+            if (conteudo.height > alturaMaxima) {
+                dialog.window?.setLayout(
+                    resources.displayMetrics.widthPixels - 32.dp(), alturaMaxima
+                )
+            }
+        }
 
         // Configura o botão de fechamento.
         conteudo.findViewById<AppCompatButton>(
@@ -710,6 +844,9 @@ class CardapioActivity : AppCompatActivity() {
 
         containerProdutos.removeAllViews()
         containerProdutos.visibility = View.GONE
+
+        findViewById<ProgressBar>(R.id.progressoCardapio).visibility = View.GONE
+        findViewById<AppCompatButton>(R.id.btnTentarCardapio).visibility = View.VISIBLE
 
         txtMensagem.text = texto
         txtMensagem.visibility = View.VISIBLE

@@ -5,19 +5,18 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="16dp"
     android:orientation="vertical"
-    android:padding="18dp"
-    android:background="@drawable/bg_dialog_minha_conta">
-
+    android:padding="20dp"
+    style="@style/Kiora.Card">
     <!-- Data e horário da reserva -->
     <TextView
         android:id="@+id/txtDataHoraItemReserva"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Data e horário"
-        android:textColor="#D9B27A"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-
+        android:textStyle="bold"
+        style="@style/Kiora.Text.Section"
+        android:textColor="@color/kiora_text"
+        android:textSize="22sp" />
     <!-- Quantidade de pessoas -->
     <TextView
         android:id="@+id/txtQuantidadeItemReserva"
@@ -25,9 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:text="Quantidade de pessoas"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp" />
-
+        style="@style/Kiora.Text.Body" />
     <!-- Observações da reserva -->
     <TextView
         android:id="@+id/txtObservacoesItemReserva"
@@ -35,32 +32,30 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Observações"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp" />
-
+        style="@style/Kiora.Text.Caption"
+        android:textColor="@color/kiora_text_secondary" />
     <!-- Status recebido da API -->
     <TextView
         android:id="@+id/txtStatusItemReserva"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="16dp"
         android:text="Situação: não consultada"
-        android:textColor="#D9B27A"
-        android:textSize="15sp"
-        android:textStyle="bold" />
-
+        android:textStyle="bold"
+        style="@style/Kiora.Text.Label"
+        android:background="@drawable/kiora_surface_card"
+        android:padding="12dp"
+        android:textColor="@color/kiora_gold" />
     <!-- Botão exibido somente quando o cancelamento for permitido -->
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnCancelarReserva"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="CANCELAR RESERVA"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:background="@drawable/bg_botao_kiora"
-        android:backgroundTint="@null"
-        android:visibility="gone" />
-
+        android:text="Cancelar reserva"
+        android:visibility="gone"
+        style="@style/Kiora.Button.Secondary"
+        android:minHeight="56dp"
+        android:textAllCaps="false"
+        android:textColor="@color/kiora_error" />
 </LinearLayout>

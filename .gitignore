@@ -28,3 +28,6 @@ Thumbs.db
 # Arquivos temporários
 .externalNativeBuild/
 .cxx/
+
+# Diretório de compilação específico deste computador.
+kiora.local.properties

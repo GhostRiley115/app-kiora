@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AppKiora</string>
+    <string name="app_name">Kiora</string>
 
     <string-array name="quantidade_pessoas">
         <item>Selecione a quantidade</item>

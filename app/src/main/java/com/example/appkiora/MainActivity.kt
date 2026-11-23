@@ -1,7 +1,6 @@
 package com.example.appkiora
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -9,12 +8,20 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.ImageButton
 import androidx.appcompat.widget.AppCompatButton
+import androidx.lifecycle.lifecycleScope
+import com.example.appkiora.sessao.SessaoApp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+    private var retomada: Job? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        KioraUi.barras(this)
         setContentView(R.layout.activity_main)
+        KioraUi.entrada(findViewById(R.id.main))
 
         // Inicializa a comunicação com a API.
         RetrofitClient.inicializar(applicationContext)
@@ -48,6 +55,18 @@ class MainActivity : AppCompatActivity() {
 
 
         findViewById<ImageButton>(R.id.btnConta).setOnClickListener {
+            if (!TokenManager(this).obterToken().isNullOrBlank()) {
+                MensagemHelper.modalAcao(
+                    contexto = this,
+                    titulo = "Sua conta",
+                    mensagem = "Há uma sessão salva neste aparelho. Como deseja continuar?",
+                    textoPrincipal = "Retomar minha conta",
+                    aoPrincipal = { retomarConta() },
+                    textoSecundario = "Entrar novamente",
+                    aoSecundario = { startActivity(Intent(this, LoginActivity::class.java)) }
+                )
+                return@setOnClickListener
+            }
 
             // Carrega o layout personalizado da janela de conta.
             val dialogView = layoutInflater.inflate(
@@ -118,9 +137,35 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<ImageButton>(R.id.btnLocalizacao).setOnClickListener {
-            val endereco = Uri.parse("geo:0,0?q=Kiora+Lamen+House")
+            val endereco = Uri.parse("geo:0,0?q=" + Uri.encode("Rua dos Pinheiros, 1234, Pinheiros, São Paulo - SP"))
             val intent = Intent(Intent.ACTION_VIEW, endereco)
             startActivity(intent)
         }
+        if (!intent.getBooleanExtra(SessaoApp.EXTRA_NAO_RETOMAR, false)) retomarConta()
+    }
+
+    private fun retomarConta() {
+        if (TokenManager(this).obterToken().isNullOrBlank() || retomada?.isActive == true) return
+        retomada = lifecycleScope.launch {
+            try {
+                val conta = SessaoApp.conta(this@MainActivity)
+                SessaoApp.abrir(this@MainActivity, conta, limparPilha = true)
+            } catch (erro: CancellationException) {
+                throw erro
+            } catch (erro: Exception) {
+                if (SessaoApp.expirou(erro)) {
+                    SessaoApp.exigirLogin(this@MainActivity)
+                } else {
+                    MensagemHelper.aviso(this@MainActivity,
+                        "Não foi possível retomar sua conta. Use o ícone de conta para tentar novamente ou entrar. Você pode continuar consultando o aplicativo.")
+                }
+            }
+        }
+    }
+
+    override fun onStop() {
+        // Evita abrir outra área por cima de uma tela pública que o visitante acabou de escolher.
+        retomada?.cancel()
+        super.onStop()
     }
 }

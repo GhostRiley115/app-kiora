@@ -1,201 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
+    android:layout_height="match_parent"
+    android:background="@color/kiora_background">
     <!-- Fundo da tela -->
     <ImageView
-        android:id="@+id/imgFundoCadastro"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/fundo"
-        android:scaleType="centerCrop"
-        android:contentDescription="@null" />
-
+        android:src="@color/kiora_background"
+        android:importantForAccessibility="no"
+        android:contentDescription="@null"
+        android:id="@+id/imgFundoCadastro"/>
     <!-- Conteúdo principal -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
-
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:scrollbars="none">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
             android:padding="24dp">
-
+            <ImageButton
+                android:id="@+id/btnVoltarCadastro"
+                style="@style/Kiora.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_voltar"
+                android:contentDescription="Voltar"/>
             <!-- Logo Kiora -->
             <ImageView
-                android:id="@+id/imgLogoCadastro"
-                android:layout_width="220dp"
-                android:layout_height="220dp"
-                android:layout_marginTop="40dp"
-                android:src="@drawable/logo"
-                android:scaleType="fitCenter"
-                android:contentDescription="Logo Kiora" />
-
+                android:layout_width="160dp"
+                android:layout_height="64dp"
+                android:layout_marginTop="20dp"
+                android:src="@drawable/kiora_wordmark"
+                android:scaleType="fitStart"
+                android:contentDescription="Kiora Japanese Cuisine"
+                android:id="@+id/imgLogoCadastro"/>
             <!-- Título -->
             <TextView
-                android:id="@+id/txtTituloCadastro"
-                android:layout_width="wrap_content"
+                style="@style/Kiora.Text.Eyebrow"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="CADASTRO"
-                android:textColor="#D9B27A"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
+                android:text="FAÇA PARTE DA EXPERIÊNCIA"
+                android:layout_marginTop="32dp"/>
+            <TextView
+                style="@style/Kiora.Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Seu espaço\nna Kiora."
+                android:id="@+id/txtTituloCadastro"
+                android:layout_marginTop="8dp"
+                android:accessibilityHeading="true"/>
+            <TextView
+                style="@style/Kiora.Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Crie sua conta para reunir suas reservas em um só lugar."
+                android:layout_marginTop="12dp"
+                android:textColor="@color/kiora_text_secondary"/>
             <!-- Campo Nome -->
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Nome completo"
+                android:labelFor="@id/edtNome"
+                android:layout_marginTop="32dp"/>
             <EditText
+                style="@style/Kiora.Input"
                 android:id="@+id/edtNome"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:hint="Nome"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Como podemos chamar você?"
                 android:inputType="textPersonName"
-                android:drawableStart="@drawable/ic_nome"
-                android:drawablePadding="12dp"
-                android:padding="16dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA" />
-
+                android:singleLine="true"
+                android:imeOptions="actionNext"
+                android:autofillHints="name"/>
             <!-- Campo E-mail -->
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="E-mail"
+                android:labelFor="@id/edtEmailCadastro"
+                android:layout_marginTop="20dp"/>
             <EditText
+                style="@style/Kiora.Input"
                 android:id="@+id/edtEmailCadastro"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="12dp"
-                android:hint="E-mail"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="seuemail@exemplo.com"
                 android:inputType="textEmailAddress"
-                android:drawableStart="@drawable/ic_email"
-                android:drawablePadding="12dp"
-                android:padding="16dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA" />
-
+                android:singleLine="true"
+                android:imeOptions="actionNext"
+                android:autofillHints="emailAddress"/>
             <!-- Campo Senha -->
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Crie uma senha"
+                android:labelFor="@id/edtSenhaCadastro"
+                android:layout_marginTop="20dp"/>
             <EditText
+                style="@style/Kiora.Input"
                 android:id="@+id/edtSenhaCadastro"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="12dp"
-                android:hint="Senha"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Pelo menos 8 caracteres"
                 android:inputType="textPassword"
-                android:drawableStart="@drawable/ic_senha"
+                android:singleLine="true"
+                android:imeOptions="actionNext"
                 android:drawableEnd="@drawable/ic_mostrar_senha"
+                android:drawableTint="@color/kiora_gold"
                 android:drawablePadding="12dp"
-                android:padding="16dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA" />
-
+                android:autofillHints="newPassword"/>
+            <TextView
+                style="@style/Kiora.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Use letras e números."
+                android:layout_marginTop="8dp"/>
             <!-- Campo Confirmar Senha -->
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Confirme a senha"
+                android:labelFor="@id/edtConfirmarSenha"
+                android:layout_marginTop="20dp"/>
             <EditText
+                style="@style/Kiora.Input"
                 android:id="@+id/edtConfirmarSenha"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="12dp"
-                android:hint="Confirmar senha"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Repita a senha criada"
                 android:inputType="textPassword"
-                android:drawableStart="@drawable/ic_senha"
+                android:singleLine="true"
+                android:imeOptions="actionDone"
                 android:drawableEnd="@drawable/ic_mostrar_senha"
+                android:drawableTint="@color/kiora_gold"
                 android:drawablePadding="12dp"
-                android:padding="16dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#AAAAAA" />
-
-           <!-- Área de aceite dos Termos de Uso e da Política de Privacidade -->
+                android:autofillHints="newPassword"/>
+            <!-- Área de aceite dos Termos de Uso e da Política de Privacidade -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:orientation="vertical">
-
+                android:layout_marginTop="24dp"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="@drawable/kiora_surface_card">
                 <!-- Checkbox obrigatório para aceitar os documentos -->
                 <CheckBox
                     android:id="@+id/chkAceiteTermos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:buttonTint="#D9B27A"
-                    android:text="Li e aceito os documentos abaixo:"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp" />
-
+                    android:minHeight="48dp"
+                    android:buttonTint="@color/kiora_gold"
+                    android:text="Li e aceito os documentos abaixo."
+                    android:textColor="@color/kiora_text"
+                    android:textSize="14sp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="4dp"/>
                 <!-- Link para os Termos de Uso -->
                 <TextView
+                    style="@style/Kiora.Text.Label"
                     android:id="@+id/txtTermosUso"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="48dp"
-                    android:padding="4dp"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
                     android:text="Termos de Uso"
-                    android:textColor="#D9B27A"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
+                    android:textColor="@color/kiora_gold"
+                    android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true" />
-
+                    android:focusable="true"
+                    android:layout_marginStart="36dp"/>
                 <!-- Link para a Política de Privacidade -->
                 <TextView
+                    style="@style/Kiora.Text.Label"
                     android:id="@+id/txtPoliticaPrivacidade"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="48dp"
-                    android:padding="4dp"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
                     android:text="Política de Privacidade"
-                    android:textColor="#D9B27A"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
+                    android:textColor="@color/kiora_gold"
+                    android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true" />
-
+                    android:focusable="true"
+                    android:layout_marginStart="36dp"/>
             </LinearLayout>
-
-
             <!-- Botão para finalizar o cadastro -->
             <androidx.appcompat.widget.AppCompatButton
+                style="@style/Kiora.Button.Primary"
                 android:id="@+id/btnCadastrar"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginTop="25dp"
-                android:layout_marginBottom="30dp"
-                android:text="CADASTRAR"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:background="@drawable/bg_botao_kiora"
-                android:backgroundTint="@null" />
-
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Criar minha conta"/>
             <!-- Aviso para usuários que já possuem uma conta -->
             <TextView
-                android:id="@+id/txtJaPossuiConta"
-                android:layout_width="wrap_content"
+                style="@style/Kiora.Text.Caption"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Já possui uma conta?"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp" />
-
+                android:text="Já tem uma conta?"
+                android:id="@+id/txtJaPossuiConta"
+                android:layout_marginTop="24dp"
+                android:gravity="center"/>
             <!-- Link para fazer login -->
             <TextView
+                style="@style/Kiora.Text.Label"
                 android:id="@+id/txtFazerLogin"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:layout_marginBottom="30dp"
-                android:text="Fazer login"
-                android:textColor="#D9B27A"
-                android:textSize="14sp"
-                android:textStyle="bold"
+                android:minHeight="48dp"
+                android:gravity="center"
+                android:text="Entrar na minha conta"
+                android:textColor="@color/kiora_gold"
+                android:background="?attr/selectableItemBackground"
                 android:clickable="true"
-                android:focusable="true" />
-
+                android:focusable="true"/>
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="24dp"/>
         </LinearLayout>
-
     </ScrollView>
-
 </FrameLayout>

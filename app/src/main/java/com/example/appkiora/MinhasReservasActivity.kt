@@ -16,7 +16,6 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
@@ -27,11 +26,16 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import com.example.appkiora.sessao.SessaoApp
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -100,6 +104,9 @@ class MinhasReservasActivity : AppCompatActivity() {
 
     private var mostrandoHistorico = false
     private var carregando = false
+    private var contaConfirmadaNestaTela = false
+    private var consultaIdentidade: Job? = null
+    private var atualizacaoPeriodica: Job? = null
     private var cancelando = false
     private var ajustandoSwitch = false
 
@@ -157,11 +164,13 @@ class MinhasReservasActivity : AppCompatActivity() {
     ) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        KioraUi.barras(this)
 
         setContentView(
             R.layout.activity_minhas_reservas
         )
+
+        KioraUi.entrada(findViewById(R.id.main))
 
         RetrofitClient.inicializar(
             applicationContext
@@ -236,7 +245,47 @@ class MinhasReservasActivity : AppCompatActivity() {
      */
     override fun onResume() {
         super.onResume()
+        validarIdentidadeECarregar()
+    }
 
+    private fun validarIdentidadeECarregar() {
+        if (consultaIdentidade?.isActive == true) return
+        contaConfirmadaNestaTela = false
+        consultaIdentidade?.cancel()
+        if (!estaLogado()) {
+            prepararAcompanhamento()
+            return
+        }
+        consultaIdentidade = lifecycleScope.launch {
+            try {
+                val conta = SessaoApp.conta(this@MinhasReservasActivity)
+                if (conta.cargo.ehEquipe) {
+                    SessaoApp.abrir(this@MinhasReservasActivity, conta, limparPilha = true)
+                    return@launch
+                }
+                contaConfirmadaNestaTela = true
+                prepararAcompanhamento()
+            } catch (erro: CancellationException) {
+                throw erro
+            } catch (erro: Exception) {
+                if (SessaoApp.expirou(erro)) SessaoApp.exigirLogin(this@MinhasReservasActivity)
+                else MensagemHelper.erro(this@MinhasReservasActivity,
+                    erro.message ?: "Não foi possível confirmar sua conta. Abra novamente esta tela para tentar outra vez.")
+            }
+        }
+    }
+
+    override fun onPause() {
+        atualizacaoPeriodica?.cancel()
+        super.onPause()
+    }
+
+    override fun onStop() {
+        consultaIdentidade?.cancel()
+        super.onStop()
+    }
+
+    private fun prepararAcompanhamento() {
         btnSair.visibility =
             if (estaLogado()) {
                 View.VISIBLE
@@ -257,6 +306,16 @@ class MinhasReservasActivity : AppCompatActivity() {
         }
 
         carregarReservas()
+        atualizacaoPeriodica?.cancel()
+        atualizacaoPeriodica = lifecycleScope.launch {
+            while (isActive) {
+                delay(20_000)
+                // Não muda a lista enquanto há modal, cancelamento, histórico ou chamada anterior.
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                    hasWindowFocus() && !mostrandoHistorico && !cancelando &&
+                    !carregando && !operacaoPushEmAndamento) carregarReservas(silencioso = true)
+            }
+        }
     }
 
     private fun estaLogado(): Boolean {
@@ -299,7 +358,7 @@ class MinhasReservasActivity : AppCompatActivity() {
     private fun configurarControles() {
 
         val corDourada =
-            Color.parseColor("#D9B27A")
+            getColor(R.color.kiora_gold)
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -317,26 +376,28 @@ class MinhasReservasActivity : AppCompatActivity() {
         }
 
         btnEmAndamento = AppCompatButton(this).apply {
-            text = "EM ANDAMENTO"
-            textSize = 11f
+            text = "Em andamento"
+            textSize = 14f
+            minHeight = dp(56)
             isAllCaps = false
 
-            setTextColor(Color.WHITE)
+            setTextColor(getColor(R.color.kiora_text))
         }
 
         btnHistorico = AppCompatButton(this).apply {
-            text = "HISTÓRICO"
-            textSize = 11f
+            text = "Histórico"
+            textSize = 14f
+            minHeight = dp(56)
             isAllCaps = false
 
-            setTextColor(Color.WHITE)
+            setTextColor(getColor(R.color.kiora_text))
         }
 
         linhaAbas.addView(
             btnEmAndamento,
             LinearLayout.LayoutParams(
                 0,
-                dp(48),
+                LinearLayout.LayoutParams.WRAP_CONTENT,
                 1f
             ).apply {
                 marginEnd = dp(4)
@@ -347,7 +408,7 @@ class MinhasReservasActivity : AppCompatActivity() {
             btnHistorico,
             LinearLayout.LayoutParams(
                 0,
-                dp(48),
+                LinearLayout.LayoutParams.WRAP_CONTENT,
                 1f
             ).apply {
                 marginStart = dp(4)
@@ -361,8 +422,9 @@ class MinhasReservasActivity : AppCompatActivity() {
             text =
                 "Receber notificações de reservas"
 
-            textSize = 13f
-            setTextColor(Color.WHITE)
+            textSize = 15f
+            minHeight = dp(56)
+            setTextColor(getColor(R.color.kiora_text))
 
             setPadding(
                 0,
@@ -383,20 +445,19 @@ class MinhasReservasActivity : AppCompatActivity() {
         val informacao = TextView(this).apply {
 
             text =
-                "Receba avisos de suas reservas. " +
-                        "O envio automático depende da " +
-                        "integração do servidor com o Firebase."
+                "A fila é atualizada automaticamente enquanto esta tela está aberta. " +
+                        "Avisos com o app fechado dependem da disponibilidade do serviço de notificações."
 
-            textSize = 11f
-            setTextColor(Color.LTGRAY)
+            textSize = 13f
+            setTextColor(getColor(R.color.kiora_text_secondary))
         }
 
         container.addView(informacao)
 
         val btnAtualizar = TextView(this).apply {
 
-            text = "ATUALIZAR RESERVAS"
-            textSize = 12f
+            text = "Atualizar reservas"
+            textSize = 14f
             gravity = Gravity.END
 
             setTextColor(corDourada)
@@ -408,12 +469,16 @@ class MinhasReservasActivity : AppCompatActivity() {
                 dp(4)
             )
 
+            minHeight = dp(48)
+            background = getDrawable(R.drawable.kiora_button_secondary)
+            gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
         }
 
         btnAtualizar.setOnClickListener {
-            carregarReservas()
+            if (estaLogado() && !contaConfirmadaNestaTela) validarIdentidadeECarregar()
+            else carregarReservas()
         }
 
         container.addView(btnAtualizar)
@@ -526,29 +591,32 @@ class MinhasReservasActivity : AppCompatActivity() {
             setColor(
                 Color.parseColor(
                     if (selecionada) {
-                        "#7D1F1F"
+                        "#812C30"
                     } else {
-                        "#262626"
+                        "#252520"
                     }
                 )
             )
 
-            cornerRadius = dp(9).toFloat()
+            cornerRadius = dp(14).toFloat()
 
             setStroke(
-                dp(if (selecionada) 2 else 1),
-                Color.parseColor("#D9B27A")
+                dp(1),
+                getColor(if (selecionada) R.color.kiora_gold else R.color.kiora_outline)
             )
         }
 
         botao.backgroundTintList = null
         botao.background = fundo
+        botao.isSelected = selecionada
+        botao.setTextColor(getColor(if (selecionada) R.color.kiora_text else R.color.kiora_gold))
     }
 
     /**
      * Consulta as reservas reais do servidor.
      */
-    private fun carregarReservas() {
+    private fun carregarReservas(silencioso: Boolean = false) {
+        if (isFinishing || isDestroyed || (estaLogado() && !contaConfirmadaNestaTela)) return
 
         if (carregando || cancelando) {
             return
@@ -556,14 +624,11 @@ class MinhasReservasActivity : AppCompatActivity() {
 
         carregando = true
 
-        txtEstadoMinhasReservas.text =
-            "Consultando suas reservas..."
-
-        txtEstadoMinhasReservas.visibility =
-            View.VISIBLE
-
-        recyclerMinhasReservas.visibility =
-            View.GONE
+        if (!silencioso || reservasTodas.isEmpty()) {
+            txtEstadoMinhasReservas.text = "Consultando suas reservas..."
+            txtEstadoMinhasReservas.visibility = View.VISIBLE
+            recyclerMinhasReservas.visibility = View.GONE
+        }
 
         lifecycleScope.launch {
 
@@ -582,7 +647,16 @@ class MinhasReservasActivity : AppCompatActivity() {
                 throw erro
 
             } catch (erro: Exception) {
+                if (estaLogado() && SessaoApp.expirou(erro)) {
+                    SessaoApp.exigirLogin(this@MinhasReservasActivity)
+                    return@launch
+                }
 
+                if (silencioso && reservasTodas.isNotEmpty()) {
+                    txtEstadoMinhasReservas.text = "Não foi possível atualizar agora. Exibindo a última consulta."
+                    txtEstadoMinhasReservas.visibility = View.VISIBLE
+                    return@launch
+                }
                 reservasTodas = emptyList()
 
                 txtEstadoMinhasReservas.text =
@@ -735,8 +809,8 @@ class MinhasReservasActivity : AppCompatActivity() {
                 )
 
                 append(
-                    "\n\nVocê poderá acompanhar " +
-                            "mudanças na situação das suas reservas."
+                    "\n\nOs avisos fora do aplicativo funcionarão quando o serviço de notificações do restaurante estiver disponível. " +
+                            "Você sempre poderá acompanhar as mudanças nesta tela."
                 )
 
                 append(
@@ -876,6 +950,10 @@ class MinhasReservasActivity : AppCompatActivity() {
                 throw erro
 
             } catch (erro: Exception) {
+                if (estaLogado() && SessaoApp.expirou(erro)) {
+                    SessaoApp.exigirLogin(this@MinhasReservasActivity)
+                    return@launch
+                }
 
                 if (mostrarConfirmacao) {
 
@@ -890,10 +968,8 @@ class MinhasReservasActivity : AppCompatActivity() {
 
                     MensagemHelper.erro(
                         this@MinhasReservasActivity,
-                        "Não foi possível registrar " +
-                                "o dispositivo.\n" +
-                                (erro.message
-                                    ?: "Verifique a conexão.")
+                        "Os avisos neste aparelho não estão disponíveis no momento. " +
+                                "Você pode continuar acompanhando a fila nesta tela."
                     )
                 }
 
@@ -1062,6 +1138,10 @@ class MinhasReservasActivity : AppCompatActivity() {
                 throw erro
 
             } catch (erro: Exception) {
+                if (estaLogado() && SessaoApp.expirou(erro)) {
+                    SessaoApp.exigirLogin(this@MinhasReservasActivity)
+                    return@launch
+                }
 
                 atualizarSwitch(true)
 
@@ -1269,7 +1349,7 @@ class MinhasReservasActivity : AppCompatActivity() {
                     contexto =
                         this@MinhasReservasActivity,
 
-                    titulo = "CANCELAR RESERVA",
+                    titulo = "Cancelar reserva",
 
                     mensagem = buildString {
 
@@ -1290,19 +1370,23 @@ class MinhasReservasActivity : AppCompatActivity() {
                         )
                     },
 
-                    textoPrincipal = "CANCELAR",
+                    textoPrincipal = "Cancelar reserva",
 
                     aoPrincipal = {
                         realizarCancelamento(atual)
                     },
 
-                    textoSecundario = "VOLTAR"
+                    textoSecundario = "Voltar"
                 )
 
             } catch (erro: CancellationException) {
                 throw erro
 
             } catch (erro: Exception) {
+                if (estaLogado() && SessaoApp.expirou(erro)) {
+                    SessaoApp.exigirLogin(this@MinhasReservasActivity)
+                    return@launch
+                }
 
                 MensagemHelper.erro(
                     this@MinhasReservasActivity,
@@ -1364,6 +1448,10 @@ class MinhasReservasActivity : AppCompatActivity() {
                 throw erro
 
             } catch (erro: Exception) {
+                if (estaLogado() && SessaoApp.expirou(erro)) {
+                    SessaoApp.exigirLogin(this@MinhasReservasActivity)
+                    return@launch
+                }
 
                 MensagemHelper.erro(
                     this@MinhasReservasActivity,
@@ -1387,18 +1475,18 @@ class MinhasReservasActivity : AppCompatActivity() {
         MensagemHelper.modalAcao(
             contexto = this,
 
-            titulo = "SAIR DA CONTA",
+            titulo = "Sair da conta",
 
             mensagem =
                 "Deseja realmente sair da sua conta?",
 
-            textoPrincipal = "SAIR",
+            textoPrincipal = "Sair da conta",
 
             aoPrincipal = {
                 sairDaContaComDesvinculacao()
             },
 
-            textoSecundario = "CANCELAR"
+            textoSecundario = "Permanecer"
         )
     }
 
@@ -1407,88 +1495,22 @@ class MinhasReservasActivity : AppCompatActivity() {
      * antes de remover a autenticação JWT.
      */
     private fun sairDaContaComDesvinculacao() {
-
         if (operacaoPushEmAndamento) {
-
-            MensagemHelper.aviso(
-                this,
-                "Aguarde a conclusão da operação atual."
-            )
-
+            MensagemHelper.aviso(this, "Aguarde a conclusão da operação atual.")
             return
         }
-
         operacaoPushEmAndamento = true
-
         lifecycleScope.launch {
-
             try {
-
-                val tokenRegistrado =
-                    preferenciasFirebase.getString(
-                        TOKEN_REGISTRADO,
-                        null
-                    )
-
-                val tokenAtual =
-                    preferenciasFirebase.getString(
-                        TOKEN_ATUAL,
-                        null
-                    )
-
-                val token =
-                    tokenRegistrado ?: tokenAtual
-
-                if (!token.isNullOrBlank()) {
-
-                    dispositivosPushRepository
-                        .desativarDispositivo(token)
-                }
-
+                SessaoApp.sair(applicationContext)
+                // Condição do fluxo anterior, substituída pela tentativa limitada do serviço central:
                 // A API confirmou a desativação,
                 // ou não havia token salvo.
-                preferenciasFirebase.edit()
-                    .remove(TOKEN_REGISTRADO)
-                    .apply()
-
+                // Agora a saída local também termina offline, sem manter alertas desta conta no aparelho.
                 finalizarLogout()
-
             } catch (erro: CancellationException) {
                 throw erro
-
-            } catch (_: Exception) {
-
-                MensagemHelper.modalAcao(
-                    contexto =
-                        this@MinhasReservasActivity,
-
-                    titulo = "AVISO DE SEGURANÇA",
-
-                    mensagem =
-                        "Não foi possível desvincular " +
-                                "o dispositivo do servidor.\n\n" +
-                                "Se sair agora, o servidor poderá " +
-                                "continuar enviando notificações " +
-                                "para esta conta.\n\n" +
-                                "Deseja sair mesmo assim?",
-
-                    textoPrincipal =
-                        "SAIR MESMO ASSIM",
-
-                    aoPrincipal = {
-                        finalizarLogout()
-                    },
-
-                    textoSecundario =
-                        "TENTAR NOVAMENTE",
-
-                    aoSecundario = {
-                        sairDaContaComDesvinculacao()
-                    }
-                )
-
             } finally {
-
                 operacaoPushEmAndamento = false
             }
         }

@@ -1,242 +1,232 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="24dp"
+    android:fillViewport="false"
+    android:scrollbars="none"
     android:background="@drawable/bg_dialog_minha_conta">
-
-    <!-- Título do modal -->
-    <TextView
-        android:id="@+id/txtTituloAlterarSenha"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Alterar senha"
-        android:textColor="#D9B27A"
-        android:textSize="21sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:layout_marginBottom="24dp" />
-
-    <!-- Campo: senha atual -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Senha atual"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="4dp">
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@android:drawable/ic_lock_lock"
-            android:tint="#D9B27A"
-            android:contentDescription="Cadeado"
-            android:layout_marginEnd="8dp" />
-
-        <EditText
-            android:id="@+id/edtSenhaAtual"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:hint="Digite sua senha atual"
-            android:inputType="textPassword"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAAAAA"
-            android:background="@android:color/transparent"
-            android:padding="8dp"
-            android:singleLine="true"
-            android:importantForAutofill="no" />
-
-        <ImageButton
-            android:id="@+id/btnMostrarSenhaAtual"
-            android:layout_width="40dp"
-            android:layout_height="48dp"
-            android:src="@android:drawable/ic_menu_view"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:tint="#D9B27A"
-            android:contentDescription="Mostrar ou ocultar senha atual"
-            android:scaleType="centerInside"
-            android:padding="8dp" />
-
+        android:orientation="vertical"
+        android:padding="24dp">
+        <!-- Título do modal -->
+        <TextView
+            android:id="@+id/txtTituloAlterarSenha"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Alterar senha"
+            android:gravity="start"
+            android:layout_marginBottom="24dp"
+            style="@style/Kiora.Text.Section" />
+        <!-- Campo: senha atual -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Senha atual"
+            style="@style/Kiora.Text.Label"
+            android:gravity="start" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/kiora_input"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:minHeight="56dp">
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@android:drawable/ic_lock_lock"
+                android:tint="@color/kiora_gold"
+                android:contentDescription="@null"
+                android:layout_marginEnd="8dp"
+                android:visibility="gone"
+                android:importantForAccessibility="no" />
+            <EditText
+                android:id="@+id/edtSenhaAtual"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Digite sua senha atual"
+                android:inputType="textPassword"
+                android:singleLine="true"
+                android:importantForAutofill="no"
+                style="@style/Kiora.Input"
+                android:minHeight="56dp"
+                android:background="@android:color/transparent"
+                android:paddingStart="4dp"
+                android:paddingEnd="8dp" />
+            <ImageButton
+                android:id="@+id/btnMostrarSenhaAtual"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@android:drawable/ic_menu_view"
+                android:contentDescription="Mostrar ou ocultar senha atual"
+                android:scaleType="centerInside"
+                style="@style/Kiora.IconButton"
+                android:layout_marginTop="0dp" />
+        </LinearLayout>
+        <!-- Sublinhado dourado de largura completa -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/kiora_gold"
+            android:visibility="gone" />
+        <!-- Espaçamento entre os campos -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp" />
+        <!-- Campo: nova senha -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nova senha"
+            style="@style/Kiora.Text.Label"
+            android:gravity="start" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/kiora_input"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:minHeight="56dp">
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@android:drawable/ic_lock_lock"
+                android:tint="@color/kiora_gold"
+                android:contentDescription="@null"
+                android:layout_marginEnd="8dp"
+                android:visibility="gone"
+                android:importantForAccessibility="no" />
+            <EditText
+                android:id="@+id/edtNovaSenha"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Digite a nova senha"
+                android:inputType="textPassword"
+                android:singleLine="true"
+                android:importantForAutofill="no"
+                style="@style/Kiora.Input"
+                android:minHeight="56dp"
+                android:background="@android:color/transparent"
+                android:paddingStart="4dp"
+                android:paddingEnd="8dp" />
+            <ImageButton
+                android:id="@+id/btnMostrarNovaSenha"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@android:drawable/ic_menu_view"
+                android:contentDescription="Mostrar ou ocultar nova senha"
+                android:scaleType="centerInside"
+                style="@style/Kiora.IconButton"
+                android:layout_marginTop="0dp" />
+        </LinearLayout>
+        <!-- Sublinhado dourado de largura completa -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/kiora_gold"
+            android:visibility="gone" />
+        <!-- Espaçamento entre os campos -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp" />
+        <!-- Campo: confirmação da nova senha -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Confirmar nova senha"
+            style="@style/Kiora.Text.Label"
+            android:gravity="start" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/kiora_input"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:minHeight="56dp">
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@android:drawable/ic_lock_lock"
+                android:tint="@color/kiora_gold"
+                android:contentDescription="@null"
+                android:layout_marginEnd="8dp"
+                android:visibility="gone"
+                android:importantForAccessibility="no" />
+            <EditText
+                android:id="@+id/edtConfirmarNovaSenha"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Repita a nova senha"
+                android:inputType="textPassword"
+                android:singleLine="true"
+                android:importantForAutofill="no"
+                style="@style/Kiora.Input"
+                android:minHeight="56dp"
+                android:background="@android:color/transparent"
+                android:paddingStart="4dp"
+                android:paddingEnd="8dp" />
+            <ImageButton
+                android:id="@+id/btnMostrarConfirmarSenha"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@android:drawable/ic_menu_view"
+                android:contentDescription="Mostrar ou ocultar confirmação da senha"
+                android:scaleType="centerInside"
+                style="@style/Kiora.IconButton"
+                android:layout_marginTop="0dp" />
+        </LinearLayout>
+        <!-- Sublinhado dourado de largura completa -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/kiora_gold"
+            android:visibility="gone" />
+        <!-- Espaçamento antes dos botões -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="24dp" />
+        <!-- Botões de ação -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:weightSum="2">
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnCancelarAlterarSenha"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:text="Cancelar"
+                style="@style/Kiora.Button.Secondary"
+                android:minHeight="56dp"
+                android:textAllCaps="false" />
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnSalvarNovaSenha"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="Salvar senha"
+                style="@style/Kiora.Button.Primary"
+                android:minHeight="56dp"
+                android:textAllCaps="false" />
+        </LinearLayout>
     </LinearLayout>
-
-    <!-- Sublinhado dourado de largura completa -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#D9B27A" />
-
-    <!-- Espaçamento entre os campos -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="16dp" />
-
-    <!-- Campo: nova senha -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Nova senha"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="4dp">
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@android:drawable/ic_lock_lock"
-            android:tint="#D9B27A"
-            android:contentDescription="Cadeado"
-            android:layout_marginEnd="8dp" />
-
-        <EditText
-            android:id="@+id/edtNovaSenha"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:hint="Digite a nova senha"
-            android:inputType="textPassword"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAAAAA"
-            android:background="@android:color/transparent"
-            android:padding="8dp"
-            android:singleLine="true"
-            android:importantForAutofill="no" />
-
-        <ImageButton
-            android:id="@+id/btnMostrarNovaSenha"
-            android:layout_width="40dp"
-            android:layout_height="48dp"
-            android:src="@android:drawable/ic_menu_view"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:tint="#D9B27A"
-            android:contentDescription="Mostrar ou ocultar nova senha"
-            android:scaleType="centerInside"
-            android:padding="8dp" />
-
-    </LinearLayout>
-
-    <!-- Sublinhado dourado de largura completa -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#D9B27A" />
-
-    <!-- Espaçamento entre os campos -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="16dp" />
-
-    <!-- Campo: confirmação da nova senha -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Confirmar nova senha"
-        android:textColor="#FFFFFF"
-        android:textSize="14sp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="4dp">
-
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@android:drawable/ic_lock_lock"
-            android:tint="#D9B27A"
-            android:contentDescription="Cadeado"
-            android:layout_marginEnd="8dp" />
-
-        <EditText
-            android:id="@+id/edtConfirmarNovaSenha"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:hint="Repita a nova senha"
-            android:inputType="textPassword"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#AAAAAA"
-            android:background="@android:color/transparent"
-            android:padding="8dp"
-            android:singleLine="true"
-            android:importantForAutofill="no" />
-
-        <ImageButton
-            android:id="@+id/btnMostrarConfirmarSenha"
-            android:layout_width="40dp"
-            android:layout_height="48dp"
-            android:src="@android:drawable/ic_menu_view"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:tint="#D9B27A"
-            android:contentDescription="Mostrar ou ocultar confirmação da senha"
-            android:scaleType="centerInside"
-            android:padding="8dp" />
-
-    </LinearLayout>
-
-    <!-- Sublinhado dourado de largura completa -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#D9B27A" />
-
-    <!-- Espaçamento antes dos botões -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="24dp" />
-
-    <!-- Botões de ação -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:weightSum="2">
-
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnCancelarAlterarSenha"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:text="CANCELAR"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:background="@drawable/bg_botao_kiora"
-            android:backgroundTint="@null" />
-
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnSalvarNovaSenha"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="SALVAR"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:background="@drawable/bg_botao_kiora"
-            android:backgroundTint="@null" />
-
-    </LinearLayout>
-
-</LinearLayout>
+</ScrollView>

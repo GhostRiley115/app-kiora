@@ -4,250 +4,341 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
+    android:layout_height="match_parent"
+    android:background="@color/kiora_background">
     <!-- Fundo da identidade visual do Kiora -->
+
     <ImageView
         android:id="@+id/imgFundoCardapio"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/fundo"
-        android:scaleType="centerCrop"
-        android:contentDescription="@null" />
+        android:contentDescription="@null"
+        android:visibility="gone" />
 
     <!-- Conteúdo principal -->
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
-
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:scrollbars="none">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="24dp"
-            android:gravity="center_horizontal">
-
-            <!-- Logo -->
-            <ImageView
-                android:id="@+id/imgLogoCardapio"
-                android:layout_width="130dp"
-                android:layout_height="130dp"
-                android:layout_marginTop="20dp"
-                android:src="@drawable/logo"
-                android:scaleType="fitCenter"
-                android:contentDescription="Logo Kiora" />
-
-            <!-- Título -->
-            <TextView
-                android:id="@+id/txtTituloCardapio"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="CARDÁPIO"
-                android:textColor="#D9B27A"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <!-- Subtítulo -->
-            <TextView
-                android:id="@+id/txtSubtituloCardapio"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:gravity="center"
-                android:text="Uma experiência além do sabor."
-                android:textColor="#FFFFFF"
-                android:textSize="15sp" />
-
-            <!-- Coleções -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="EXPLORE O CARDÁPIO"
-                android:textColor="#D9B27A"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/containerColecoesCardapio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical" />
-
-            <!-- Categorias dinâmicas -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="CATEGORIAS"
-                android:textColor="#D9B27A"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/containerCategoriasCardapio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical" />
-
-            <!-- Filtros -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="FILTRE OS PRODUTOS"
-                android:textColor="#D9B27A"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <!-- Busca -->
-            <EditText
-                android:id="@+id/edtBuscaCardapio"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="12dp"
-                android:hint="Buscar produto..."
-                android:inputType="text"
-                android:padding="12dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#CCCCCC"
-                android:backgroundTint="#D9B27A" />
-
-            <!-- Faixa de preços -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Faixa de preço"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp" />
-
+            android:paddingBottom="36dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <ImageButton
+                    android:id="@+id/btnVoltarCardapio"
+                    style="@style/Kiora.IconButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="16dp"
+                    android:src="@drawable/ic_voltar"
+                    android:contentDescription="Voltar" />
 
-                <EditText
-                    android:id="@+id/edtPrecoMinimo"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:hint="Mínimo"
-                    android:inputType="numberDecimal"
-                    android:padding="10dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#CCCCCC"
-                    android:backgroundTint="#D9B27A" />
+                <!-- Logo -->
 
-                <EditText
-                    android:id="@+id/edtPrecoMaximo"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:hint="Máximo"
-                    android:inputType="numberDecimal"
-                    android:padding="10dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#CCCCCC"
-                    android:backgroundTint="#D9B27A" />
-
+                <ImageView
+                    android:id="@+id/imgLogoCardapio"
+                    android:layout_width="136dp"
+                    android:layout_height="44dp"
+                    android:src="@drawable/kiora_wordmark"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Kiora" />
             </LinearLayout>
 
-            <!-- Ordenação -->
             <TextView
+                style="@style/Kiora.Text.Eyebrow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Ordenar por"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:layout_marginTop="20dp"
+                android:text="SABORES DO JAPÃO" />
 
-            <Spinner
-                android:id="@+id/spnOrdenacaoCardapio"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="5dp"
-                android:backgroundTint="#D9B27A" />
+            <!-- Título -->
 
-            <!-- Opções adicionais -->
-            <CheckBox
-                android:id="@+id/chkSomenteDisponiveis"
+            <TextView
+                android:id="@+id/txtTituloCardapio"
+                style="@style/Kiora.Text.Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Somente produtos disponíveis"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#D9B27A" />
+                android:accessibilityHeading="true"
+                android:text="Nosso cardápio" />
 
-            <CheckBox
-                android:id="@+id/chkSomentePromocoes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Somente produtos em promoção"
-                android:textColor="#FFFFFF"
-                android:buttonTint="#D9B27A" />
+            <!-- Subtítulo -->
 
-            <!-- Aplicar filtros -->
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnAplicarFiltros"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="12dp"
-                android:text="APLICAR FILTROS"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:background="@drawable/bg_botao_kiora"
-                android:backgroundTint="@null" />
-
-            <!-- Título dos resultados -->
             <TextView
-                android:id="@+id/txtTituloResultadosCardapio"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="Todos os produtos"
-                android:textColor="#D9B27A"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <!-- Período da coleção Mais pedidos -->
-            <TextView
-                android:id="@+id/txtPeriodoMaisPedidos"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:visibility="gone" />
-
-            <!-- Mensagens e erros dos filtros -->
-            <TextView
-                android:id="@+id/txtMensagemCardapio"
+                android:id="@+id/txtSubtituloCardapio"
+                style="@style/Kiora.Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
+                android:textColor="@color/kiora_text_secondary"
+                android:text="Encontre seus favoritos por categoria." />
+
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Escolha uma categoria" />
+
+            <!-- Categorias dinâmicas -->
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:scrollbars="none"
+                android:contentDescription="Categorias do cardápio">
+                <LinearLayout
+                    android:id="@+id/containerCategoriasCardapio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <TextView
+                style="@style/Kiora.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Destaques" />
+
+            <!-- Coleções -->
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:scrollbars="none"
+                android:contentDescription="Coleções do cardápio">
+                <LinearLayout
+                    android:id="@+id/containerColecoesCardapio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <!-- Filtros -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/kiora_surface_card">
+                <!-- Busca -->
+
+                <TextView
+                    style="@style/Kiora.Text.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/edtBuscaCardapio"
+                    android:text="Encontre seu próximo favorito" />
+
+                <EditText
+                    android:id="@+id/edtBuscaCardapio"
+                    style="@style/Kiora.Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Buscar no cardápio"
+                    android:inputType="text"
+                    android:imeOptions="actionSearch"
+                    android:singleLine="true" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnExpandirFiltrosCardapio"
+                    style="@style/Kiora.Button.Tertiary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Filtrar e ordenar"
+                    android:layout_marginTop="4dp"
+                    android:gravity="start|center_vertical"
+                    android:drawableEnd="@drawable/kiora_catalogo_chevron" />
+
+                <LinearLayout
+                    android:id="@+id/layoutFiltrosAvancadosCardapio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <!-- Faixa de preços -->
+
+                    <TextView
+                        style="@style/Kiora.Text.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Faixa de preço (R$)" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="8dp"
+                        android:baselineAligned="false">
+                        <EditText
+                            android:id="@+id/edtPrecoMinimo"
+                            style="@style/Kiora.Input"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="6dp"
+                            android:hint="Mínimo"
+                            android:contentDescription="Preço mínimo em reais"
+                            android:inputType="numberDecimal" />
+
+                        <EditText
+                            android:id="@+id/edtPrecoMaximo"
+                            style="@style/Kiora.Input"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:hint="Máximo"
+                            android:contentDescription="Preço máximo em reais"
+                            android:inputType="numberDecimal" />
+                    </LinearLayout>
+
+                    <!-- Ordenação -->
+
+                    <TextView
+                        style="@style/Kiora.Text.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:labelFor="@id/spnOrdenacaoCardapio"
+                        android:text="Ordenar por" />
+
+                    <Spinner
+                        android:id="@+id/spnOrdenacaoCardapio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/kiora_input"
+                        android:popupBackground="@color/kiora_surface_raised"
+                        android:spinnerMode="dropdown" />
+
+                    <!-- Opções adicionais -->
+
+                    <CheckBox
+                        android:id="@+id/chkSomenteDisponiveis"
+                        style="@style/Kiora.Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:layout_marginTop="12dp"
+                        android:buttonTint="@color/kiora_gold"
+                        android:text="Disponíveis agora" />
+
+                    <CheckBox
+                        android:id="@+id/chkSomentePromocoes"
+                        style="@style/Kiora.Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:buttonTint="@color/kiora_gold"
+                        android:text="Com desconto" />
+                </LinearLayout>
+
+                <!-- Aplicar filtros -->
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnAplicarFiltros"
+                    style="@style/Kiora.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Buscar produtos"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <!-- Título dos resultados -->
+
+            <TextView
+                android:id="@+id/txtTituloResultadosCardapio"
+                style="@style/Kiora.Text.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:accessibilityHeading="true"
+                android:text="Todos os produtos" />
+
+            <TextView
+                android:id="@+id/txtQuantidadeResultadosCardapio"
+                style="@style/Kiora.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite" />
+
+            <!-- Período da coleção Mais pedidos -->
+
+            <TextView
+                android:id="@+id/txtPeriodoMaisPedidos"
+                style="@style/Kiora.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+
+            <ProgressBar
+                android:id="@+id/progressoCardapio"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:indeterminateTint="@color/kiora_gold"
+                android:contentDescription="Carregando cardápio" />
+
+            <!-- Mensagens e erros dos filtros -->
+
+            <TextView
+                android:id="@+id/txtMensagemCardapio"
+                style="@style/Kiora.Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:padding="20dp"
+                android:background="@drawable/kiora_surface_card"
+                android:accessibilityLiveRegion="polite"
+                android:text="Preparando o cardápio…" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnTentarCardapio"
+                style="@style/Kiora.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tentar novamente"
+                android:layout_marginTop="12dp"
                 android:visibility="gone" />
 
             <!-- Produtos -->
+
             <LinearLayout
                 android:id="@+id/containerProdutosCardapio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:orientation="vertical"
+                android:layout_marginTop="16dp"
                 android:visibility="gone" />
 
+            <TextView
+                style="@style/Kiora.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:text="Uma experiência além do sabor." />
         </LinearLayout>
-
     </ScrollView>
-
 </FrameLayout>

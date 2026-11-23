@@ -1,55 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="24dp"
+    android:fillViewport="false"
+    android:scrollbars="none"
     android:background="@drawable/bg_dialog_minha_conta">
-
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Minha conta"
-        android:textColor="#D9B27A"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:layout_marginBottom="8dp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Acesse sua conta Kiora"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:gravity="center"
-        android:layout_marginBottom="24dp" />
-
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnEntrarConta"
-        android:layout_width="match_parent"
-        android:layout_height="55dp"
-        android:text="ENTRAR"
-        android:textColor="#111111"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:background="@drawable/bg_botao_kiora"
-        android:backgroundTint="#D9B27A" />
-
-    <Space
-        android:layout_width="match_parent"
-        android:layout_height="12dp" />
-
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnCadastrarConta"
-        android:layout_width="match_parent"
-        android:layout_height="55dp"
-        android:text="CADASTRAR-SE"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:background="@drawable/bg_botao_kiora"
-        android:backgroundTint="@null" />
-
-</LinearLayout>
+        android:orientation="vertical"
+        android:padding="24dp">
+        <ImageView
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:src="@drawable/kiora_symbol"
+            android:importantForAccessibility="no"
+            android:contentDescription="@null"/>
+        <TextView
+            style="@style/Kiora.Text.Eyebrow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SEU ESPAÇO NA KIORA"
+            android:layout_marginTop="32dp"/>
+        <TextView
+            style="@style/Kiora.Text.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Uma boa experiência\ncomeça aqui."
+            android:layout_marginTop="8dp"
+            android:accessibilityHeading="true"/>
+        <TextView
+            style="@style/Kiora.Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Entre ou crie sua conta para manter suas reservas sempre por perto."
+            android:layout_marginTop="12dp"
+            android:textColor="@color/kiora_text_secondary"/>
+        <androidx.appcompat.widget.AppCompatButton
+            style="@style/Kiora.Button.Primary"
+            android:id="@+id/btnEntrarConta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Entrar na minha conta"/>
+        <androidx.appcompat.widget.AppCompatButton
+            style="@style/Kiora.Button.Secondary"
+            android:id="@+id/btnCadastrarConta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Criar uma conta"/>
+    </LinearLayout>
+</ScrollView>

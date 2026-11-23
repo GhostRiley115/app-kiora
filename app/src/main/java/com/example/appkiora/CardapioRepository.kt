@@ -119,12 +119,7 @@ class CardapioRepository {
 
         // A API pública não retorna dados de vendas.
         // Não inventamos um ranking de mais pedidos.
-        if (colecaoAtual == "mais-pedidos") {
-            erros.add(
-                "O ranking de Mais pedidos ainda não está " +
-                        "disponível na API pública."
-            )
-        }
+        // A API agora oferece a coleção ordenada pelo ranking; os números de vendas continuam privados.
 
         if (erros.isNotEmpty()) {
             return@withContext CardapioResponse(
@@ -138,7 +133,7 @@ class CardapioRepository {
         }
 
         // Consulta os produtos reais do servidor.
-        val resposta = api.listarProdutos(categoriaId)
+        val resposta = api.listarProdutos(categoriaId, colecaoAtual.takeIf { it == "mais-pedidos" })
 
         if (!resposta.isSuccessful) {
             throw Exception(
@@ -196,7 +191,9 @@ class CardapioRepository {
         }
 
         // Ordenação dos resultados.
-        filtrados = when (ordenacaoAtual) {
+        filtrados = if (ordenacaoAtual == "padrao" && colecaoAtual == "mais-pedidos") {
+            filtrados
+        } else when (ordenacaoAtual) {
 
             "menor-preco" -> filtrados.sortedWith(
                 compareBy<Produto> { it.preco }

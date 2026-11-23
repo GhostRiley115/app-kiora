@@ -31,6 +31,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".RecuperacaoSenhaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".MinhasReservasActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -54,6 +58,13 @@
             android:name=".MeuPerfilActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity android:name=".salao.ui.EquipeActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".salao.ui.PortariaActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".salao.ui.MesasActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".salao.ui.ComandaActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".salao.ui.AvisosActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".salao.ui.CozinhaActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
         <!-- Serviço Firebase Cloud Messaging do Kiora -->
         <service

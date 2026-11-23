@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.ImageButton
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -12,48 +11,23 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.appcompat.widget.AppCompatButton
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import com.example.appkiora.sessao.SessaoApp
 
 class HomeClienteActivity : AppCompatActivity() {
 
-    private val loginRepository = LoginRepository()
+    private var consultaConta: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        KioraUi.barras(this)
 
         setContentView(
             R.layout.activity_home_cliente
         )
-
-        // Consulta o perfil do usuário autenticado.
-        lifecycleScope.launch {
-            try {
-
-                val perfil =
-                    loginRepository.buscarPerfil()
-
-                val dadosUsuario = perfil.usuario
-
-                val nome = dadosUsuario
-                    ?.get("nome")
-                    ?.asString
-                    ?.substringBefore(" ")
-                    ?: "Cliente"
-
-                findViewById<TextView>(
-                    R.id.txtSaudacao
-                ).text = "Olá, $nome! 👋"
-
-            } catch (e: Exception) {
-
-                MensagemHelper.erro(
-                    this@HomeClienteActivity,
-                    e.message
-                        ?: "Não foi possível carregar seu perfil."
-                )
-            }
-        }
+        KioraUi.entrada(findViewById(R.id.main))
 
         /**
          * NOVO: FAZER RESERVA
@@ -100,6 +74,10 @@ class HomeClienteActivity : AppCompatActivity() {
          * Mantém acesso à edição de perfil
          * e alteração de senha.
          */
+        findViewById<AppCompatButton>(R.id.btnCardapioCliente).setOnClickListener {
+            startActivity(Intent(this, CardapioActivity::class.java))
+        }
+
         findViewById<AppCompatButton>(
             R.id.btnMeuPerfil
         ).setOnClickListener {
@@ -142,6 +120,58 @@ class HomeClienteActivity : AppCompatActivity() {
         }
     }
 
+    private fun carregarConta() {
+        consultaConta?.cancel()
+        val acoes = listOf(R.id.btnFazerReservaCliente, R.id.btnMinhasReservas,
+            R.id.btnCardapioCliente, R.id.btnMeuPerfil)
+        acoes.forEach { findViewById<android.view.View>(it).isEnabled = false }
+        // Consulta o perfil do usuário autenticado.
+        consultaConta = lifecycleScope.launch {
+            try {
+                val conta = SessaoApp.conta(this@HomeClienteActivity)
+                if (conta.cargo.ehEquipe) {
+                    SessaoApp.abrir(this@HomeClienteActivity, conta, limparPilha = true)
+                    return@launch
+                }
+                val nome = conta.nome.substringBefore(" ").ifBlank { "Cliente" }
+                findViewById<TextView>(R.id.txtSaudacao).text = "Olá, $nome."
+                acoes.forEach { findViewById<android.view.View>(it).isEnabled = true }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (SessaoApp.expirou(e)) {
+                    SessaoApp.exigirLogin(this@HomeClienteActivity)
+                    return@launch
+                }
+                MensagemHelper.modalAcao(
+                    contexto = this@HomeClienteActivity,
+                    titulo = "Não foi possível confirmar sua conta",
+                    mensagem = e.message ?: "Verifique a conexão e tente novamente.",
+                    textoPrincipal = "Tentar novamente",
+                    aoPrincipal = { carregarConta() },
+                    textoSecundario = "Voltar ao início",
+                    aoSecundario = {
+                        startActivity(Intent(this@HomeClienteActivity, MainActivity::class.java).apply {
+                            putExtra(SessaoApp.EXTRA_NAO_RETOMAR, true)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        })
+                        finish()
+                    }
+                )
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        carregarConta()
+    }
+
+    override fun onStop() {
+        consultaConta?.cancel()
+        super.onStop()
+    }
+
     /**
      * Preserva o modal original do Kiora
      * para confirmação de logout.
@@ -173,30 +203,15 @@ class HomeClienteActivity : AppCompatActivity() {
 
         btnConfirmar.setOnClickListener {
 
-            // Remove o JWT salvo no dispositivo.
-            TokenManager(
-                applicationContext
-            ).limparToken()
-
-            dialog.dismiss()
-
-            MensagemHelper.sucesso(
-                this@HomeClienteActivity,
-                "Você saiu da sua conta."
-            )
-
-            val intent = Intent(
-                this@HomeClienteActivity,
-                LoginActivity::class.java
-            ).apply {
-
-                flags =
-                    Intent.FLAG_ACTIVITY_NEW_TASK or
-                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+            btnConfirmar.isEnabled = false
+            btnCancelar.isEnabled = false
+            lifecycleScope.launch {
+                // Remove o JWT salvo no dispositivo.
+                // A saída centralizada também desliga os avisos da conta neste aparelho.
+                SessaoApp.sair(applicationContext)
+                dialog.dismiss()
+                SessaoApp.exigirLogin(this@HomeClienteActivity, "Você saiu da sua conta neste aparelho.")
             }
-
-            startActivity(intent)
-            finish()
         }
 
         dialog.show()

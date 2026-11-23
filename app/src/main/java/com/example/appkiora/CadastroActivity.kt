@@ -14,9 +14,9 @@ import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
@@ -31,9 +31,8 @@ class CadastroActivity : AppCompatActivity() {
     private val cadastroRepository = CadastroRepository()
 
     // Cores utilizadas no projeto Kiora.
-    private val corDourada = Color.parseColor("#D9B27A")
-    private val corVermelha = Color.parseColor("#7D1F1F")
-    private val corFundo = Color.parseColor("#1C1C1C")
+    private val corDourada by lazy { getColor(R.color.kiora_gold) }
+    private val corFundo by lazy { getColor(R.color.kiora_surface) }
 
     // Controle do cadastro.
     private var enviandoCadastro = false
@@ -42,8 +41,13 @@ class CadastroActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        KioraUi.barras(this)
         setContentView(R.layout.activity_cadastro)
+        KioraUi.entrada(findViewById(R.id.main))
+
+        findViewById<ImageButton>(R.id.btnVoltarCadastro).setOnClickListener {
+            finish()
+        }
 
         RetrofitClient.inicializar(applicationContext)
 
@@ -214,7 +218,7 @@ class CadastroActivity : AppCompatActivity() {
             // Bloqueia novos envios.
             enviandoCadastro = true
             btnCadastrar.isEnabled = false
-            btnCadastrar.text = "CADASTRANDO..."
+            btnCadastrar.text = "Criando sua conta…"
 
             // Comunicação com a API.
             lifecycleScope.launch {
@@ -295,9 +299,9 @@ class CadastroActivity : AppCompatActivity() {
                     // aparecendo atrás do modal.
                     btnCadastrar.text =
                         if (cadastroConcluido) {
-                            "CADASTRADO"
+                            "Conta criada"
                         } else {
-                            "CADASTRAR"
+                            "Criar minha conta"
                         }
                 }
             }
@@ -409,11 +413,11 @@ class CadastroActivity : AppCompatActivity() {
 
             setColor(corFundo)
 
-            cornerRadius = dp(16).toFloat()
+            cornerRadius = dp(24).toFloat()
 
             setStroke(
-                dp(2),
-                corDourada
+                dp(1),
+                getColor(R.color.kiora_outline)
             )
         }
 
@@ -437,15 +441,15 @@ class CadastroActivity : AppCompatActivity() {
         // Título.
         val titulo = TextView(this).apply {
 
-            text = "CADASTRO REALIZADO!"
+            text = "Sua conta está pronta."
 
             setTextColor(corDourada)
 
-            textSize = 20f
+            textSize = 28f
 
             typeface = Typeface.create(
-                "sans-serif-medium",
-                Typeface.BOLD
+                "serif",
+                Typeface.NORMAL
             )
 
             gravity = Gravity.CENTER
@@ -466,7 +470,7 @@ class CadastroActivity : AppCompatActivity() {
                 "Usuário cadastrado com sucesso."
             }
 
-            setTextColor(Color.WHITE)
+            setTextColor(getColor(R.color.kiora_text))
 
             textSize = 16f
 
@@ -493,7 +497,7 @@ class CadastroActivity : AppCompatActivity() {
 
             text = "Agora você pode entrar com seu e-mail e senha."
 
-            setTextColor(Color.WHITE)
+            setTextColor(getColor(R.color.kiora_text_secondary))
 
             textSize = 15f
 
@@ -516,26 +520,19 @@ class CadastroActivity : AppCompatActivity() {
         )
 
         // Fundo do botão.
-        val fundoBotao = GradientDrawable().apply {
-
-            setColor(corVermelha)
-
-            cornerRadius = dp(14).toFloat()
-
-            setStroke(
-                dp(2),
-                corDourada
-            )
-        }
+        val fundoBotao = androidx.appcompat.content.res.AppCompatResources.getDrawable(
+            this,
+            R.drawable.bg_botao_kiora
+        )
 
         // Botão de encaminhamento.
         val btnLogin = AppCompatButton(this).apply {
 
-            text = "IR PARA LOGIN"
+            text = "Entrar na minha conta"
 
             isAllCaps = false
 
-            setTextColor(Color.WHITE)
+            setTextColor(getColor(R.color.kiora_text))
 
             textSize = 15f
 

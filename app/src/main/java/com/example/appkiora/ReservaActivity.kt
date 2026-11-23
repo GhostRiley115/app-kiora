@@ -11,11 +11,11 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
@@ -60,8 +60,12 @@ class ReservaActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        KioraUi.barras(this)
         setContentView(R.layout.activity_reserva)
+
+        KioraUi.entrada(findViewById(R.id.main))
+
+        findViewById<ImageButton>(R.id.btnVoltarReserva).setOnClickListener { finish() }
 
         RetrofitClient.inicializar(applicationContext)
 
@@ -263,11 +267,11 @@ class ReservaActivity : AppCompatActivity() {
 
         btnConfirmar.text =
             if (ativo) {
-                "AGUARDE..."
+                "Aguarde…"
             } else if (reservaConfirmada) {
-                "RESERVA REGISTRADA"
+                "Reserva registrada"
             } else {
-                "CONTINUAR"
+                "Revisar reserva"
             }
     }
 
@@ -359,11 +363,11 @@ class ReservaActivity : AppCompatActivity() {
         quantidade: Int
     ) {
 
-        val corDourada = Color.parseColor("#D9B27A")
-        val corVinho = Color.parseColor("#7D1F1F")
-        val corFundo = Color.parseColor("#1C1C1C")
-        val corBranca = Color.WHITE
-        val corDesabilitada = Color.parseColor("#686868")
+        val corDourada = getColor(R.color.kiora_gold)
+        val corVinho = getColor(R.color.kiora_wine)
+        val corFundo = getColor(R.color.kiora_surface)
+        val corBranca = getColor(R.color.kiora_text)
+        val corDesabilitada = getColor(R.color.kiora_text_secondary)
 
         // Limites oficiais informados pela API.
         val dataMinima = converterDataApi(sessao.hoje)
@@ -425,13 +429,13 @@ class ReservaActivity : AppCompatActivity() {
                 R.id.btnConfirmarLogout
             )
 
-        titulo.text = "SELECIONE A DATA"
+        titulo.text = "Escolha a data"
 
         mensagem.text =
             "Escolha o dia da sua reserva"
 
-        btnCancelar.text = "VOLTAR"
-        btnConfirmar.text = "CONFIRMAR"
+        btnCancelar.text = "Voltar"
+        btnConfirmar.text = "Confirmar"
 
         // Container do calendário.
         val calendarioContainer = LinearLayout(this).apply {
@@ -474,7 +478,7 @@ class ReservaActivity : AppCompatActivity() {
 
         linhaMes.addView(
             btnAnterior,
-            LinearLayout.LayoutParams(dp(42), dp(48))
+            LinearLayout.LayoutParams(dp(48), dp(48))
         )
 
         linhaMes.addView(
@@ -488,7 +492,7 @@ class ReservaActivity : AppCompatActivity() {
 
         linhaMes.addView(
             btnProximo,
-            LinearLayout.LayoutParams(dp(42), dp(48))
+            LinearLayout.LayoutParams(dp(48), dp(48))
         )
 
         calendarioContainer.addView(linhaMes)
@@ -532,12 +536,18 @@ class ReservaActivity : AppCompatActivity() {
         calendarioContainer.addView(gradeDias)
 
         // Insere o calendário antes dos botões do modal.
+        val rolagemCalendario = ScrollView(this).apply {
+            isFillViewport = false
+            isVerticalScrollBarEnabled = false
+            addView(calendarioContainer)
+        }
         visual.addView(
-            calendarioContainer,
+            rolagemCalendario,
             2,
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                (resources.displayMetrics.heightPixels * 0.44f).toInt()
+                    .coerceIn(dp(160), dp(360))
             )
         )
 
@@ -699,7 +709,7 @@ class ReservaActivity : AppCompatActivity() {
 
                     val parametrosDia = LinearLayout.LayoutParams(
                         0,
-                        dp(42),
+                        dp(48),
                         1f
                     ).apply {
 
@@ -932,12 +942,12 @@ class ReservaActivity : AppCompatActivity() {
                 R.id.btnConfirmarLogout
             )
 
-        titulo.text = "SELECIONE O HORÁRIO"
+        titulo.text = "Escolha o horário"
 
         mensagem.text =
             "Horários disponíveis para $dataVisual"
 
-        btnFechar.text = "FECHAR"
+        btnFechar.text = "Fechar"
 
         btnExtra.visibility = View.GONE
 
@@ -972,12 +982,12 @@ class ReservaActivity : AppCompatActivity() {
 
                 text = horario
 
-                setTextColor(Color.WHITE)
+                setTextColor(getColor(R.color.kiora_text))
 
                 textSize = 15f
 
                 setBackgroundResource(
-                    R.drawable.bg_botao_kiora
+                    R.drawable.kiora_button_secondary
                 )
 
                 backgroundTintList = null
@@ -1122,9 +1132,9 @@ class ReservaActivity : AppCompatActivity() {
         // Utiliza o modal centralizado do Kiora.
         MensagemHelper.modalAcao(
             contexto = this,
-            titulo = "CONFIRMAR RESERVA",
+            titulo = "Revise sua reserva",
             mensagem = resumo,
-            textoPrincipal = "CONFIRMAR",
+            textoPrincipal = "Confirmar",
             aoPrincipal = {
 
                 enviarReserva(
@@ -1135,7 +1145,7 @@ class ReservaActivity : AppCompatActivity() {
                     quantidade = quantidade
                 )
             },
-            textoSecundario = "VOLTAR"
+            textoSecundario = "Voltar"
         )
     }
 
@@ -1356,7 +1366,7 @@ class ReservaActivity : AppCompatActivity() {
 
         MensagemHelper.modalAcao(
             contexto = this,
-            titulo = "RESERVA REGISTRADA",
+            titulo = "Reserva registrada",
             mensagem = mensagem,
             textoPrincipal = "ACOMPANHAR",
             aoPrincipal = {

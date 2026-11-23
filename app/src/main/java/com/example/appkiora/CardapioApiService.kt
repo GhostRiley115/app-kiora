@@ -18,7 +18,8 @@ interface CardapioApiService {
     // A API atual aceita o filtro de categoria.
     @GET("api/cardapio/produtos")
     suspend fun listarProdutos(
-        @Query("categoriaId") categoriaId: Int? = null
+        @Query("categoriaId") categoriaId: Int? = null,
+        @Query("colecao") colecao: String? = null
     ): Response<List<Produto>>
 
     // Consulta os detalhes de um produto específico.

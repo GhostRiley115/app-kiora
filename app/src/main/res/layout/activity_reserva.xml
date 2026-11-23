@@ -1,140 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
+    android:layout_height="match_parent"
+    android:background="@color/kiora_background">
     <!-- Fundo com a identidade visual do Kiora -->
     <ImageView
         android:id="@+id/imgFundoReserva"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/fundo"
+        android:src="@android:color/transparent"
         android:scaleType="centerCrop"
-        android:contentDescription="@null" />
-
+        android:contentDescription="@null"
+        android:visibility="gone"
+        android:importantForAccessibility="no" />
     <!-- Conteúdo rolável para telas menores -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
-        android:clipToPadding="false">
-
+        android:clipToPadding="false"
+        android:scrollbars="none">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
+            android:gravity="start"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            android:paddingTop="8dp"
+            android:paddingTop="16dp"
             android:paddingBottom="32dp">
-
             <!-- Cabeçalho com a logo -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="170dp">
-
+                android:layout_height="64dp">
                 <ImageView
-                    android:layout_width="180dp"
-                    android:layout_height="180dp"
+                    android:layout_width="140dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/logo"
+                    android:src="@drawable/kiora_wordmark"
                     android:scaleType="fitCenter"
-                    android:contentDescription="Logo Kiora" />
-
+                    android:contentDescription="Kiora Japanese Cuisine"
+                    android:layout_marginTop="0dp" />
+                <ImageButton
+                    style="@style/Kiora.IconButton"
+                    android:id="@+id/btnVoltarReserva"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:src="@drawable/ic_voltar"
+                    android:contentDescription="Voltar" />
             </FrameLayout>
-
             <!-- Título da tela -->
             <TextView
-                android:layout_width="wrap_content"
+                style="@style/Kiora.Text.Eyebrow"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp"
-                android:text="RESERVAR MESA"
-                android:textColor="#D9B27A"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:gravity="center" />
-
+                android:text="RESERVAS · KIORA" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Reserve sua mesa"
+                android:gravity="start"
+                style="@style/Kiora.Text.Title" />
             <!-- Subtítulo -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:text="Planeje sua experiência Kiora."
-                android:textColor="#FFFFFF"
-                android:textSize="15sp" />
-
+                android:layout_marginTop="10dp"
+                android:gravity="start"
+                android:text="Escolha a visita. A equipe recebe você na chegada."
+                style="@style/Kiora.Text.Body"
+                android:textColor="@color/kiora_text_secondary" />
             <!-- Campo: nome completo -->
+            <TextView
+                style="@style/Kiora.Text.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="01  ·  Seus dados"
+                android:layout_marginTop="28dp" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="26dp"
-                android:text="NOME COMPLETO"
-                android:textColor="#D9B27A"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
+                android:layout_marginTop="16dp"
+                android:text="Nome completo"
+                style="@style/Kiora.Text.Label"
+                android:labelFor="@id/edtNomeReserva" />
             <EditText
                 android:id="@+id/edtNomeReserva"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_botao_kiora"
                 android:hint="Digite seu nome completo"
                 android:inputType="textPersonName|textCapWords"
                 android:maxLength="100"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#BDBDBD"
-                android:textSize="16sp" />
-
+                style="@style/Kiora.Input"
+                android:minHeight="56dp" />
             <!-- Campo: telefone -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="TELEFONE COM DDD"
-                android:textColor="#D9B27A"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
+                android:text="Telefone com DDD"
+                style="@style/Kiora.Text.Label"
+                android:labelFor="@id/edtTelefoneReserva" />
             <EditText
                 android:id="@+id/edtTelefoneReserva"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_botao_kiora"
                 android:hint="Ex.: (11) 99999-9999"
                 android:inputType="phone"
                 android:maxLength="16"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#BDBDBD"
-                android:textSize="16sp" />
-
+                style="@style/Kiora.Input"
+                android:minHeight="56dp" />
             <!-- Campo: quantidade de pessoas -->
+            <TextView
+                style="@style/Kiora.Text.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="02  ·  Sua visita"
+                android:layout_marginTop="28dp" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="QUANTIDADE DE PESSOAS"
-                android:textColor="#D9B27A"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
+                android:layout_marginTop="16dp"
+                android:text="Pessoas"
+                style="@style/Kiora.Text.Label"
+                android:labelFor="@id/edtQuantidadePessoas" />
             <!-- Campo numérico: quantidade de pessoas -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_botao_kiora">
-
+                android:background="@drawable/kiora_input"
+                android:minHeight="56dp">
                 <!-- Ícone de pessoas -->
                 <ImageView
                     android:layout_width="24dp"
@@ -143,99 +145,87 @@
                     android:layout_marginStart="16dp"
                     android:src="@drawable/ic_pessoas"
                     android:contentDescription="@null" />
-
                 <!-- Quantidade de pessoas: de 1 a 6 -->
                 <EditText
                     android:id="@+id/edtQuantidadePessoas"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="48dp"
                     android:layout_marginEnd="12dp"
-                    android:background="@android:color/transparent"
-                    android:hint="Digite a quantidade (1 a 6)"
+                    android:hint="De 1 a 6 pessoas"
                     android:inputType="number"
                     android:maxLength="1"
-                    android:padding="0dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#BDBDBD"
-                    android:textSize="16sp" />
-
+                    style="@style/Kiora.Input"
+                    android:minHeight="56dp"
+                    android:background="@android:color/transparent"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="8dp" />
             </FrameLayout>
-
             <!-- Campo: data e horário da reserva -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="26dp"
-                android:text="DATA E HORÁRIO DA RESERVA"
-                android:textColor="#D9B27A"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
+                android:text="Data e horário"
+                style="@style/Kiora.Text.Label" />
             <TextView
                 android:id="@+id/txtDataHorarioReserva"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_botao_kiora"
+                android:background="@drawable/kiora_input"
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:drawableStart="@drawable/ic_data"
                 android:drawablePadding="12dp"
                 android:text="Selecione a data e o horário"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
                 android:clickable="true"
-                android:focusable="true" />
-
-
-
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                style="@style/Kiora.Input"
+                android:minHeight="56dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp" />
             <!-- Campo: observações opcionais -->
             <!-- Oculto porque a API não recebe observações -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="OBSERVAÇÕES (OPCIONAL)"
-                android:textColor="#D9B27A"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
+                android:text="Observações (opcional)"
+                android:visibility="gone"
+                style="@style/Kiora.Text.Label" />
             <EditText
                 android:id="@+id/edtObservacoesReserva"
                 android:layout_width="match_parent"
-                android:layout_height="110dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_botao_kiora"
                 android:gravity="top|start"
                 android:hint="Ex.: preferência por mesa próxima à janela..."
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLength="300"
-                android:padding="14dp"
                 android:drawableStart="@drawable/ic_observacoes"
                 android:drawablePadding="12dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#BDBDBD"
-                android:textSize="14sp"
-                android:visibility="gone" />
-
+                android:visibility="gone"
+                style="@style/Kiora.Input"
+                android:minHeight="112dp" />
             <!-- Botão para continuar -->
+            <TextView
+                style="@style/Kiora.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Acompanhe o andamento da solicitação em Suas reservas."
+                android:layout_marginTop="20dp" />
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnConfirmarReserva"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="28dp"
-                android:background="@drawable/bg_botao_kiora"
-                android:backgroundTint="@null"
-                android:text="CONTINUAR"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Revisar reserva"
+                style="@style/Kiora.Button.Primary"
+                android:minHeight="56dp"
+                android:textAllCaps="false" />
         </LinearLayout>
-
     </ScrollView>
-
 </FrameLayout>

@@ -1,92 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
+    android:layout_height="match_parent"
+    android:background="@color/kiora_background">
     <!-- Fundo com a identidade visual do Kiora -->
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/fundo"
+        android:src="@android:color/transparent"
         android:scaleType="centerCrop"
-        android:contentDescription="@null" />
-
+        android:contentDescription="@null"
+        android:visibility="gone"
+        android:importantForAccessibility="no" />
     <!-- Conteúdo da tela -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="24dp">
-
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
         <!-- Cabeçalho com ícone de saída -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-
+                android:minHeight="48dp"
+            android:layout_marginTop="0dp">
             <ImageButton
                 android:id="@+id/btnSair"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_gravity="end|top"
-                android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_logout"
-                android:tint="#D9B27A"
-                android:padding="10dp"
                 android:contentDescription="Sair da conta"
-                android:scaleType="fitCenter" />
-
+                android:scaleType="fitCenter"
+                style="@style/Kiora.IconButton"
+                android:layout_marginTop="0dp" />
+            <!-- Botão para voltar -->
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnVoltarMinhasReservas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:text="Voltar"
+                style="@style/Kiora.Button.Tertiary"
+                android:minHeight="48dp"
+                android:textAllCaps="false"
+                android:layout_gravity="start|center_vertical"
+                android:minWidth="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="12dp" />
         </FrameLayout>
-
         <!-- Logo -->
         <ImageView
-            android:layout_width="150dp"
-            android:layout_height="130dp"
-            android:layout_gravity="center_horizontal"
-            android:src="@drawable/logo"
+            android:layout_width="128dp"
+            android:layout_height="40dp"
+            android:layout_gravity="start"
+            android:src="@drawable/kiora_wordmark"
             android:scaleType="fitCenter"
-            android:contentDescription="Logo Kiora" />
-
+            android:contentDescription="Kiora Japanese Cuisine"
+            android:layout_marginTop="12dp" />
         <!-- Título -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="MINHAS RESERVAS"
-            android:textColor="#D9B27A"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:gravity="center" />
-
+            android:text="Suas reservas"
+            android:gravity="start"
+            style="@style/Kiora.Text.Title" />
         <!-- Subtítulo -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Consulte e acompanhe suas reservas."
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:gravity="center" />
-
+            android:layout_marginTop="6dp"
+            android:text="Seus próximos encontros e o histórico de visitas."
+            android:gravity="start"
+            style="@style/Kiora.Text.Body"
+            android:textColor="@color/kiora_text_secondary" />
         <!-- Estado da consulta: carregamento, vazio ou erro -->
         <TextView
             android:id="@+id/txtEstadoMinhasReservas"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:padding="16dp"
+            android:layout_marginTop="16dp"
+            android:padding="20dp"
             android:text="Carregando suas reservas..."
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
             android:gravity="center"
-            android:visibility="visible" />
-
+            android:visibility="visible"
+            style="@style/Kiora.Text.Body"
+            android:background="@drawable/kiora_surface_card"
+            android:accessibilityLiveRegion="polite" />
         <!-- Lista de reservas -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerMinhasReservas"
@@ -95,22 +101,8 @@
             android:layout_weight="1"
             android:layout_marginTop="12dp"
             android:clipToPadding="false"
-            android:paddingBottom="12dp"
-            android:visibility="gone" />
-
-        <!-- Botão para voltar -->
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnVoltarMinhasReservas"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_botao_kiora"
-            android:backgroundTint="@null"
-            android:text="VOLTAR"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
+            android:paddingBottom="20dp"
+            android:visibility="gone"
+            android:scrollbars="none" />
     </LinearLayout>
-
 </FrameLayout>

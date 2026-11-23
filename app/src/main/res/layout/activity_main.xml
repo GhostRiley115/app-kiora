@@ -1,163 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<FrameLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <!-- Fundo da tela -->
-    <ImageView
-        android:id="@+id/imgFundo"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:src="@drawable/fundo"
-        android:scaleType="centerCrop"
-        android:contentDescription="@null" />
-
-    <!-- Ícone de acesso à conta no canto superior direito -->
-    <ImageButton
-        android:id="@+id/btnConta"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        android:src="@drawable/ic_conta"
-        android:background="@android:color/transparent"
-        android:scaleType="fitCenter"
-        android:contentDescription="Entrar ou cadastrar-se" />
-
-    <!-- Conteúdo principal -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="24dp">
-
-        <!-- Logo -->
-
-        <!-- Espaço -->
-        <ImageView
-            android:id="@+id/imgLogo"
-            android:layout_width="260dp"
-            android:layout_height="260dp"
-            android:layout_marginTop="70dp"
-            android:contentDescription="Logo Kiora"
-            android:scaleType="fitCenter"
-            android:src="@drawable/logo" />
-
-
-        <!-- Espaço entre a logo e os botões -->
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="20dp" />
-
-        <!-- Botão Cardápio -->
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnCardapio"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:text="CARDÁPIO"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:background="@drawable/bg_botao_kiora"
-            android:backgroundTint="@null" />
-
-        <!-- Espaço entre os botões -->
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="12dp" />
-
-        <!-- Botão Fazer Reserva -->
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnReserva"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:text="FAZER RESERVA"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:background="@drawable/bg_botao_kiora"
-            android:backgroundTint="@null" />
-
-        <!-- Espaço entre os botões -->
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="12dp" />
-
-        <!-- Acompanhamento de reserva sem login -->
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnAcompanharReserva"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:text="ACOMPANHAR RESERVA"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:background="@drawable/bg_botao_kiora"
-            android:backgroundTint="@null" />
-
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="40dp" />
-
-
-        <!-- Ícones das redes e informações -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:layout_marginBottom="25dp">
-
-            <!-- Site -->
-            <ImageButton
-                android:id="@+id/btnSite"
-                android:layout_width="55dp"
-                android:layout_height="55dp"
-                android:src="@drawable/ic_site"
-                android:background="@android:color/transparent"
-                android:contentDescription="Site" />
-
-            <!-- Instagram -->
-            <ImageButton
-                android:id="@+id/btnInstagram"
-                android:layout_width="55dp"
-                android:layout_height="55dp"
-                android:src="@drawable/ic_instagram"
-                android:background="@android:color/transparent"
-                android:contentDescription="Instagram" />
-
-            <!-- Facebook -->
-            <ImageButton
-                android:id="@+id/btnFacebook"
-                android:layout_width="55dp"
-                android:layout_height="55dp"
-                android:src="@drawable/ic_facebook"
-                android:background="@android:color/transparent"
-                android:contentDescription="Facebook" />
-
-            <!-- Localização -->
-            <ImageButton
-                android:id="@+id/btnLocalizacao"
-                android:layout_width="55dp"
-                android:layout_height="55dp"
-                android:src="@drawable/ic_localizacao"
-                android:background="@android:color/transparent"
-                android:contentDescription="Localização" />
-
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/kiora_background">
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="16dp" android:paddingBottom="32dp">
+            <!-- Conteúdo principal -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <!-- Logo -->
+                <ImageView android:id="@+id/imgLogo" android:layout_width="160dp" android:layout_height="48dp" android:src="@drawable/kiora_wordmark" android:scaleType="fitStart" android:contentDescription="Kiora Japanese Cuisine"/>
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+                <!-- Ícone de acesso à conta no canto superior direito -->
+                <ImageButton android:id="@+id/btnConta" style="@style/Kiora.IconButton" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_conta" android:contentDescription="Entrar ou criar conta"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:orientation="vertical" android:padding="20dp" android:background="@drawable/kiora_tracking_card">
+                <TextView style="@style/Kiora.Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reservas e fila" android:accessibilityHeading="true"/>
+                <TextView style="@style/Kiora.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Consulte sua reserva e acompanhe a espera pela sua mesa."/>
+                <!-- Acompanhamento de reserva sem login -->
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnAcompanharReserva" style="@style/Kiora.Button.Highlight" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Acompanhar reserva" android:layout_marginTop="16dp"/>
+                <!-- Botão Fazer Reserva -->
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnReserva" style="@style/Kiora.Button.Tertiary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reservar uma mesa" android:layout_marginTop="8dp"/>
+            </LinearLayout>
+            <!-- Fundo da tela -->
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="304dp" android:layout_marginTop="24dp" android:background="@drawable/kiora_surface_card" android:clipToOutline="true">
+                <ImageView android:id="@+id/imgFundo" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/kiora_restaurant_hero" android:scaleType="centerCrop" android:importantForAccessibility="no" android:contentDescription="@null"/>
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/kiora_hero_overlay"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:gravity="bottom" android:padding="24dp">
+                    <TextView style="@style/Kiora.Text.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="JAPANESE CUISINE"/>
+                    <TextView style="@style/Kiora.Text.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Encontros que fazem história." android:layout_marginTop="12dp" android:accessibilityHeading="true"/>
+                    <TextView style="@style/Kiora.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tradição japonesa, à sua mesa." android:layout_marginTop="10dp" android:textColor="@color/kiora_text"/>
+                </LinearLayout>
+            </FrameLayout>
+            <!-- Espaço -->
+            <TextView style="@style/Kiora.Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sua experiência começa aqui" android:layout_marginTop="28dp" android:accessibilityHeading="true"/>
+            <TextView style="@style/Kiora.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Descubra o cardápio e reserve um lugar para o seu próximo encontro." android:layout_marginTop="8dp"/>
+            <!-- Espaço entre a logo e os botões -->
+            <!-- Botão Cardápio -->
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnCardapio" style="@style/Kiora.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Explorar o cardápio" android:layout_marginTop="22dp"/>
+            <!-- Espaço entre os botões -->
+            <!-- Espaço entre os botões -->
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="24dp" android:layout_marginBottom="24dp" android:background="@color/kiora_outline"/>
+            <TextView style="@style/Kiora.Text.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ENCONTRE A KIORA"/>
+            <TextView style="@style/Kiora.Text.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Rua dos Pinheiros, 1234" android:layout_marginTop="10dp"/>
+            <TextView style="@style/Kiora.Text.Caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pinheiros · São Paulo" android:layout_marginTop="4dp"/>
+            <!-- Ícones das redes e informações -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="18dp">
+                <!-- Site -->
+                <ImageButton android:id="@+id/btnSite" style="@style/Kiora.IconButton" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_site" android:contentDescription="Abrir o site da Kiora"/>
+                <!-- Instagram -->
+                <ImageButton android:id="@+id/btnInstagram" style="@style/Kiora.IconButton" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_instagram" android:contentDescription="Instagram da Kiora"/>
+                <!-- Facebook -->
+                <ImageButton android:id="@+id/btnFacebook" style="@style/Kiora.IconButton" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_facebook" android:contentDescription="Facebook da Kiora"/>
+                <!-- Localização -->
+                <ImageButton android:id="@+id/btnLocalizacao" style="@style/Kiora.IconButton" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginEnd="12dp" android:src="@drawable/ic_localizacao" android:contentDescription="Ver o endereço no mapa"/>
+            </LinearLayout>
         </LinearLayout>
-
-    </LinearLayout>
-
+    </ScrollView>
 </FrameLayout>

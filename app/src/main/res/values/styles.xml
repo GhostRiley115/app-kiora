@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Kiora.Core" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/kiora_gold</item>
+        <item name="colorOnPrimary">@color/kiora_background</item>
+        <item name="colorSecondary">@color/kiora_gold</item>
+        <item name="colorOnSecondary">@color/kiora_background</item>
+        <item name="colorSurface">@color/kiora_surface</item>
+        <item name="colorOnSurface">@color/kiora_text</item>
+        <item name="colorSurfaceVariant">@color/kiora_surface_raised</item>
+        <item name="colorOnSurfaceVariant">@color/kiora_text_secondary</item>
+        <item name="colorOutline">@color/kiora_outline</item>
+        <item name="colorError">@color/kiora_error</item>
+        <item name="colorControlNormal">@color/kiora_gold</item>
+        <item name="colorControlActivated">@color/kiora_gold</item>
+        <item name="android:colorBackground">@color/kiora_background</item>
+        <item name="android:windowBackground">@color/kiora_background</item>
+        <item name="android:textColorPrimary">@color/kiora_text</item>
+        <item name="android:textColorSecondary">@color/kiora_text_secondary</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor">@color/kiora_background</item>
+        <item name="android:navigationBarColor">@color/kiora_background</item>
+        <item name="buttonStyle">@style/Kiora.Button.Primary</item>
+        <item name="editTextStyle">@style/Kiora.Input</item>
+    </style>
+    <style name="Kiora.Text" parent="android:Widget.TextView">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/kiora_text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+    <style name="Kiora.Text.Eyebrow" parent="Kiora.Text">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.14</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/kiora_gold</item>
+    </style>
+    <style name="Kiora.Text.Title" parent="Kiora.Text">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:lineSpacingExtra">1dp</item>
+    </style>
+    <style name="Kiora.Text.Section" parent="Kiora.Text.Title">
+        <item name="android:textSize">22sp</item>
+    </style>
+    <style name="Kiora.Text.Body" parent="Kiora.Text">
+        <item name="android:textColor">@color/kiora_text_secondary</item>
+    </style>
+    <style name="Kiora.Text.Caption" parent="Kiora.Text.Body">
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="Kiora.Text.Label" parent="Kiora.Text">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="Kiora.Input" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/kiora_input</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:textColor">@color/kiora_text</item>
+        <item name="android:textColorHint">@color/kiora_text_secondary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+    <style name="Kiora.Button" parent="Widget.AppCompat.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/kiora_button_text</item>
+    </style>
+    <style name="Kiora.Button.Highlight" parent="Kiora.Button">
+        <item name="android:background">@drawable/kiora_button_highlight</item>
+        <item name="android:textColor">@color/kiora_button_dark_text</item>
+    </style>
+    <style name="Kiora.Button.Primary" parent="Kiora.Button">
+        <item name="android:background">@drawable/bg_botao_kiora</item>
+    </style>
+    <style name="Kiora.Button.Secondary" parent="Kiora.Button">
+        <item name="android:textColor">@color/kiora_gold</item>
+        <item name="android:background">@drawable/kiora_button_secondary</item>
+    </style>
+    <style name="Kiora.Button.Tertiary" parent="Kiora.Button.Secondary">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+    <style name="Kiora.IconButton" parent="Widget.AppCompat.ImageButton">
+        <item name="android:background">@drawable/kiora_icon_button</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:tint">@color/kiora_gold</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+    <style name="Kiora.Card" parent="">
+        <item name="android:background">@drawable/kiora_surface_card</item>
+        <item name="android:padding">20dp</item>
+    </style>
+</resources>

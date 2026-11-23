@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.view.ViewCompat
@@ -58,10 +57,11 @@ class RecuperacaoSenhaActivity : AppCompatActivity() {
     ) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        KioraUi.barras(this)
         setContentView(
             R.layout.activity_recuperacao_senha
         )
+        KioraUi.entrada(findViewById(R.id.main))
 
         RetrofitClient.inicializar(
             applicationContext
@@ -225,6 +225,12 @@ class RecuperacaoSenhaActivity : AppCompatActivity() {
 
         etapaAtual = etapa
 
+        findViewById<TextView>(R.id.txtEtapaRecuperacao).text = when (etapa) {
+            Etapa.EMAIL -> "Etapa 1 de 3 · Seu e-mail"
+            Etapa.CODIGO -> "Etapa 2 de 3 · Código de verificação"
+            Etapa.NOVA_SENHA -> "Etapa 3 de 3 · Nova senha"
+        }
+
         layoutEmail.visibility =
             if (etapa == Etapa.EMAIL) {
                 View.VISIBLE
@@ -287,23 +293,23 @@ class RecuperacaoSenhaActivity : AppCompatActivity() {
 
         btnSolicitar.text =
             if (ativo && etapaAtual == Etapa.EMAIL) {
-                "AGUARDE..."
+                "Enviando código…"
             } else {
-                "ENVIAR CÓDIGO"
+                "Enviar código"
             }
 
         btnValidar.text =
             if (ativo && etapaAtual == Etapa.CODIGO) {
-                "VALIDANDO..."
+                "Conferindo código…"
             } else {
-                "VALIDAR CÓDIGO"
+                "Validar código"
             }
 
         btnRedefinir.text =
             if (ativo && etapaAtual == Etapa.NOVA_SENHA) {
-                "AGUARDE..."
+                "Salvando nova senha…"
             } else {
-                "REDEFINIR SENHA"
+                "Salvar nova senha"
             }
     }
 

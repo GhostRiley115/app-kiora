@@ -1,7 +1,6 @@
 package com.example.appkiora
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.util.Patterns
@@ -22,6 +21,8 @@ class MeuPerfilActivity : AppCompatActivity() {
 
     // Repositório responsável pelas chamadas à API do Kiora.
     private val loginRepository = LoginRepository()
+
+    private var desativandoConta = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,13 +78,86 @@ class MeuPerfilActivity : AppCompatActivity() {
         }
 
         findViewById<AppCompatButton>(R.id.btnDesativarConta).setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW,
-                Uri.parse(ApiConfig.BASE_URL + "Conta/MeuPerfil")))
+            abrirModalDesativarConta()
         }
 
         // Carrega os dados do usuário autenticado.
         carregarPerfil()
     }
+
+
+    /**
+     * Solicita confirmação antes de desativar
+     * a conta do usuário autenticado.
+     */
+    private fun abrirModalDesativarConta() {
+
+        if (desativandoConta) return
+
+        MensagemHelper.modalAcao(
+            contexto = this,
+            titulo = "DESATIVAR CONTA",
+            mensagem =
+                "Tem certeza que deseja desativar sua conta?\n\n" +
+                        "Você perderá o acesso à conta após a confirmação. " +
+                        "Essa ação é diferente de simplesmente sair do aplicativo.",
+            textoPrincipal = "DESATIVAR",
+            aoPrincipal = {
+
+                if (!desativandoConta) {
+
+                    desativandoConta = true
+
+                    lifecycleScope.launch {
+
+                        try {
+
+                            // Solicita a desativação ao backend.
+                            val resultado =
+                                loginRepository.desativarConta()
+
+                            // A API confirmou a desativação.
+                            // Não chamamos SessaoApp.sair(),
+                            // pois o JWT já pode estar invalidado.
+                            SessaoApp.exigirLogin(
+                                this@MeuPerfilActivity,
+                                resultado.mensagem
+                                    ?.takeIf { it.isNotBlank() }
+                                    ?: "Sua conta foi desativada com sucesso."
+                            )
+
+                        } catch (erro: CancellationException) {
+                            throw erro
+
+                        } catch (erro: Exception) {
+
+                            if (SessaoApp.expirou(erro)) {
+
+                                SessaoApp.exigirLogin(
+                                    this@MeuPerfilActivity
+                                )
+
+                            } else {
+
+                                MensagemHelper.erro(
+                                    this@MeuPerfilActivity,
+                                    erro.message
+                                        ?: "Não foi possível desativar sua conta."
+                                )
+                            }
+
+                        } finally {
+
+                            desativandoConta = false
+                        }
+                    }
+                }
+            },
+            textoSecundario = "CANCELAR",
+            aoSecundario = {}
+        )
+    }
+
 
     /**
      * Exibe o modal personalizado de confirmação de saída.

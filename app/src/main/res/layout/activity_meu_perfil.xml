@@ -172,11 +172,12 @@
                     style="@style/Kiora.Text.Body"
                     android:textColor="@color/kiora_text"
                     android:textSize="16sp" />
+                <!-- Informação sobre a desativação da conta -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Para desativar sua conta, entre no site da Kiora e abra Meu perfil. A desativação encerra o acesso no aplicativo e no site."
+                    android:text="Ao desativar sua conta, você perderá o acesso tanto ao aplicativo quanto ao site da Kiora. Esta ação exige confirmação antes de ser realizada."
                     style="@style/Kiora.Text.Label"
                     android:textColor="@color/kiora_text_secondary"
                     android:textSize="14sp" />
@@ -186,7 +187,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Acessar conta no site"
+                    android:text="Desativar minha conta"
                     style="@style/Kiora.Button.Secondary"
                     android:minHeight="56dp"
                     android:textAllCaps="false"

@@ -72,6 +72,9 @@ class LoginActivity : AppCompatActivity() {
 
             // Executa a chamada de rede usando uma coroutine.
             lifecycleScope.launch {
+
+                var loginAutenticado = false
+
                 try {
                     val resposta = loginRepository.realizarLogin(
                         email = email,
@@ -88,6 +91,7 @@ class LoginActivity : AppCompatActivity() {
                         }
                         // Salva o token JWT recebido da API.
                         tokenManager.salvarToken(resposta.token!!)
+                        loginAutenticado = true
 
                         val conta = SessaoApp.conta(this@LoginActivity)
                         MensagemHelper.sucesso(
@@ -108,7 +112,7 @@ class LoginActivity : AppCompatActivity() {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    if (SessaoApp.expirou(e)) {
+                    if (loginAutenticado && SessaoApp.expirou(e)) {
                         SessaoApp.exigirLogin(this@LoginActivity)
                         return@launch
                     }

@@ -129,10 +129,14 @@ class KioraFirebaseMessagingService :
                         Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
 
+
         val identificador =
-            mensagem.data["codigo"]?.hashCode()
+            mensagem.data["notificacaoId"]
+                ?.takeIf { it.isNotBlank() }
+                ?.hashCode()
                 ?: mensagem.messageId?.hashCode()
                 ?: System.currentTimeMillis().toInt()
+
 
         val pendingIntent =
             PendingIntent.getActivity(

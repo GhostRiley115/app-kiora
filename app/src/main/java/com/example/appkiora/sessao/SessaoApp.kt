@@ -66,8 +66,20 @@ object SessaoApp {
 
     fun exigirLogin(activity: Activity, mensagem: String = "Sua sessão expirou. Entre novamente.") {
         if (activity.isFinishing || activity.isDestroyed) return
-        TokenManager(activity.applicationContext).limparToken()
+
+        activity.applicationContext.getSharedPreferences(
+            "kiora_notificacoes_reservas",
+            Context.MODE_PRIVATE
+        ).edit()
+            .putBoolean("notificacoes_ativas", false)
+            .apply()
+
+        TokenManager(
+            activity.applicationContext
+        ).limparToken()
+
         ultimaConfirmacao = null
+
         if (mensagem.isNotBlank()) MensagemHelper.aviso(activity, mensagem)
         activity.startActivity(Intent(activity, LoginActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

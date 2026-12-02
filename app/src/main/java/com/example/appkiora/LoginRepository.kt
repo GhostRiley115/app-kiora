@@ -309,6 +309,82 @@ class LoginRepository {
         )
     }
 
+
+    /**
+     * Desativa a conta do usuário autenticado.
+     *
+     * A sessão local será encerrada pela Activity
+     * somente após a confirmação da API.
+     */
+    suspend fun desativarConta(): DesativarContaResponse =
+        withContext(Dispatchers.IO) {
+
+            val resposta = try {
+
+                RetrofitClient.instancia
+                    .create(LoginApiService::class.java)
+                    .desativarConta()
+
+            } catch (erro: IOException) {
+
+                throw IOException(
+                    "Não foi possível confirmar a desativação " +
+                            "da conta. Verifique sua conexão e " +
+                            "a situação da conta antes de tentar novamente.",
+                    erro
+                )
+            }
+
+            if (resposta.isSuccessful) {
+
+                val resultado = resposta.body()
+                    ?: throw IOException(
+                        "O servidor não retornou a confirmação " +
+                                "da desativação da conta."
+                    )
+
+                if (!resultado.sucesso) {
+                    throw IllegalStateException(
+                        resultado.mensagem
+                            ?.takeIf { it.isNotBlank() }
+                            ?: "O servidor não confirmou " +
+                            "a desativação da conta."
+                    )
+                }
+
+                return@withContext resultado
+            }
+
+            val mensagem = extrairMensagemErro(
+                resposta.errorBody()?.string()
+            ) ?: when (resposta.code()) {
+
+                400 -> "Não foi possível validar a solicitação."
+
+                401 -> "Sua sessão expirou. Faça login novamente."
+
+                403 -> "Você não possui autorização."
+
+                404 -> "Usuário não encontrado ou conta já desativada."
+
+                409 -> "Não foi possível confirmar a desativação. " +
+                        "Atualize sua conta antes de tentar novamente."
+
+                429 -> "Muitas solicitações. Tente novamente mais tarde."
+
+                in 500..599 ->
+                    "O servidor apresentou um erro interno."
+
+                else ->
+                    "Não foi possível desativar sua conta."
+            }
+
+            throw IOException(
+                "$mensagem (HTTP ${resposta.code()})"
+            )
+        }
+
+
     /**
      * Extrai a mensagem de erro enviada pela API.
      */

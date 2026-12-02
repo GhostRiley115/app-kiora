@@ -5,6 +5,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.DELETE
 
 /**
  * Comunicação de autenticação e perfil
@@ -33,4 +34,15 @@ interface LoginApiService {
     suspend fun alterarSenha(
         @Body request: AlterarSenhaRequest
     ): Response<LoginResponse>
+
+    // Desativa a conta do usuário autenticado.
+    @DELETE("api/usuarios/conta")
+    suspend fun desativarConta():
+            Response<DesativarContaResponse>
 }
+
+// Confirmação da desativação retornada pela API.
+data class DesativarContaResponse(
+    val sucesso: Boolean,
+    val mensagem: String?
+)

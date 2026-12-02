@@ -1,3 +1,4 @@
+
 package com.example.appkiora
 
 import com.google.gson.JsonParser
@@ -242,6 +243,11 @@ class ReservaRepository {
             val resposta = api.listarMinhasReservas()
 
             if (!resposta.isSuccessful) {
+
+                if (resposta.code() == 401) {
+                    throw retrofit2.HttpException(resposta)
+                }
+
                 throw Exception(
                     extrairErro(
                         resposta.code(),

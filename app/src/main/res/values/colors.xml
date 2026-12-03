@@ -2,16 +2,21 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="kiora_background">#11110F</color>
-    <color name="kiora_surface">#1B1B18</color>
-    <color name="kiora_surface_raised">#252520</color>
-    <color name="kiora_outline">#746B5A</color>
-    <color name="kiora_gold">#D8BA84</color>
-    <color name="kiora_text">#F7F3EA</color>
-    <color name="kiora_text_secondary">#BFBAB0</color>
+    <color name="kiora_background">#F7F3EA</color>
+    <color name="kiora_surface">#FFFFFF</color>
+    <color name="kiora_surface_raised">#EFE8DC</color>
+    <color name="kiora_outline">#82745F</color>
+    <color name="kiora_gold">#79521D</color>
+    <color name="kiora_text">#24201B</color>
+    <color name="kiora_text_secondary">#5F574D</color>
     <color name="kiora_wine">#812C30</color>
-    <color name="kiora_success">#B0CFB2</color>
-    <color name="kiora_error">#FFB4AA</color>
-    <color name="kiora_ripple">#26D8BA84</color>
-    <color name="kiora_disabled">#817D72</color>
+    <color name="kiora_success">#2F6B39</color>
+    <color name="kiora_error">#A12D25</color>
+    <color name="kiora_ripple">#2479521D</color>
+    <color name="kiora_disabled">#756D61</color>
+    <!-- Cores de conteúdo sobre superfícies de marca e fotografias. -->
+    <color name="kiora_on_wine">#F7F3EA</color>
+    <color name="kiora_on_gold">#FFFFFF</color>
+    <color name="kiora_on_image">#F7F3EA</color>
+    <color name="kiora_gold_on_image">#D8BA84</color>
 </resources>

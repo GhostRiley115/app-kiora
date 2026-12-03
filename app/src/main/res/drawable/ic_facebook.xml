@@ -8,7 +8,7 @@
     <!-- Círculo do Facebook -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:pathData="M12,2.5
             A9.5,9.5 0,1 0,12,21.5
@@ -17,7 +17,7 @@
     <!-- Letra f -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

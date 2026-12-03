@@ -8,7 +8,7 @@
     <!-- Porta de saída -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -17,7 +17,7 @@
     <!-- Seta indicando a saída -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

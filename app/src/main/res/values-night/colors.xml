@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="kiora_background">#11110F</color>
+    <color name="kiora_surface">#1B1B18</color>
+    <color name="kiora_surface_raised">#252520</color>
+    <color name="kiora_outline">#746B5A</color>
+    <color name="kiora_gold">#D8BA84</color>
+    <color name="kiora_text">#F7F3EA</color>
+    <color name="kiora_text_secondary">#BFBAB0</color>
+    <color name="kiora_wine">#812C30</color>
+    <color name="kiora_success">#B0CFB2</color>
+    <color name="kiora_error">#FFB4AA</color>
+    <color name="kiora_ripple">#26D8BA84</color>
+    <color name="kiora_disabled">#817D72</color>
+    <color name="kiora_on_gold">#11110F</color>
+</resources>

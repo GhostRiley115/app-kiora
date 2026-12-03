@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#2611110F">
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape>
+            <solid android:color="@color/kiora_surface_raised" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
     <item>
-        <selector>
-            <item android:state_enabled="false">
-                <shape>
-                    <solid android:color="@color/kiora_surface_raised" />
-                    <corners android:radius="14dp" />
-                </shape>
-            </item>
+        <ripple android:color="#2611110F">
             <item>
                 <shape>
                     <solid android:color="@color/kiora_gold" />
                     <corners android:radius="14dp" />
                 </shape>
             </item>
-        </selector>
+        </ripple>
     </item>
-</ripple>
+</selector>

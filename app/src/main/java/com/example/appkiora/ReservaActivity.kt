@@ -367,6 +367,7 @@ class ReservaActivity : AppCompatActivity() {
         val corVinho = getColor(R.color.kiora_wine)
         val corFundo = getColor(R.color.kiora_surface)
         val corBranca = getColor(R.color.kiora_text)
+        val corSobreVinho = getColor(R.color.kiora_on_wine)
         val corDesabilitada = getColor(R.color.kiora_text_secondary)
 
         // Limites oficiais informados pela API.
@@ -668,10 +669,10 @@ class ReservaActivity : AppCompatActivity() {
                         gravity = Gravity.CENTER
 
                         setTextColor(
-                            if (permitido) {
-                                corBranca
-                            } else {
-                                corDesabilitada
+                            when {
+                                !permitido -> corDesabilitada
+                                selecionado -> corSobreVinho
+                                else -> corBranca
                             }
                         )
 

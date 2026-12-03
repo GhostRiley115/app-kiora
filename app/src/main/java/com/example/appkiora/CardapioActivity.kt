@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
+import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.content.ContextCompat
@@ -25,6 +26,7 @@ import androidx.lifecycle.lifecycleScope
 import coil.load
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
@@ -32,6 +34,11 @@ import java.util.Locale
 class CardapioActivity : AppCompatActivity() {
 
     private val cardapioRepository = CardapioRepository()
+    private var buscaJob: Job? = null
+    private var categoriasJob: Job? = null
+    private var categoriasProntas = false
+    private var filtrosAplicados = FiltrosCardapio()
+    private var dialogoFiltros: AlertDialog? = null
 
     // Controla as consultas de produtos.
     private var carregamentoProdutosJob: Job? = null
@@ -76,7 +83,7 @@ class CardapioActivity : AppCompatActivity() {
         ) { view, insets ->
 
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
             )
 
             view.setPadding(
@@ -92,6 +99,14 @@ class CardapioActivity : AppCompatActivity() {
         categoriaSelecionadaId = savedInstanceState?.getInt("categoriaSelecionada", -1)?.takeIf { it > 0 }
         colecaoSelecionada = savedInstanceState?.getString("colecaoSelecionada")
         inicializarComponentes()
+        edtBusca.setText(savedInstanceState?.getString("busca").orEmpty())
+        filtrosAplicados = FiltrosCardapio(
+            precoMinimo = savedInstanceState?.getString("precoMinimo"),
+            precoMaximo = savedInstanceState?.getString("precoMaximo"),
+            ordenacao = savedInstanceState?.getString("ordenacao") ?: "padrao",
+            somenteDisponiveis = savedInstanceState?.getBoolean("disponiveis") ?: false,
+            somentePromocoes = savedInstanceState?.getBoolean("promocoes") ?: false
+        )
         findViewById<android.widget.ImageButton>(
             R.id.btnVoltarCardapio
         ).setOnClickListener { finish() }
@@ -103,6 +118,12 @@ class CardapioActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt("categoriaSelecionada", categoriaSelecionadaId ?: -1)
         outState.putString("colecaoSelecionada", colecaoSelecionada)
+        outState.putString("busca", edtBusca.text.toString())
+        outState.putString("precoMinimo", filtrosAplicados.precoMinimo)
+        outState.putString("precoMaximo", filtrosAplicados.precoMaximo)
+        outState.putString("ordenacao", filtrosAplicados.ordenacao)
+        outState.putBoolean("disponiveis", filtrosAplicados.somenteDisponiveis)
+        outState.putBoolean("promocoes", filtrosAplicados.somentePromocoes)
         super.onSaveInstanceState(outState)
     }
 
@@ -172,49 +193,110 @@ class CardapioActivity : AppCompatActivity() {
 
     // Configura o botão de aplicação dos filtros.
     private fun configurarFiltros() {
-
-        val painel = findViewById<LinearLayout>(
-            R.id.layoutFiltrosAvancadosCardapio
-        )
-        val expandir = findViewById<AppCompatButton>(
-            R.id.btnExpandirFiltrosCardapio
-        )
+        val expandir = findViewById<AppCompatButton>(R.id.btnExpandirFiltrosCardapio)
         ViewCompat.setStateDescription(expandir, "Recolhido")
-        expandir.setOnClickListener {
-            val abrir = painel.visibility != View.VISIBLE
-            painel.visibility = if (abrir) View.VISIBLE else View.GONE
-            expandir.text = if (abrir) "Recolher filtros" else "Filtrar e ordenar"
-            ViewCompat.setStateDescription(
-                expandir,
-                if (abrir) "Expandido" else "Recolhido"
-            )
-        }
-
+        expandir.setOnClickListener { abrirFiltros() }
         findViewById<AppCompatButton>(R.id.btnTentarCardapio)
             .setOnClickListener { carregarCategorias() }
-
+        edtBusca.doAfterTextChanged {
+            buscaJob?.cancel()
+            carregamentoProdutosJob?.cancel()
+            if (categoriasProntas) {
+                buscaJob = lifecycleScope.launch {
+                    delay(300)
+                    buscaJob = null
+                    carregarProdutos()
+                }
+            }
+        }
         edtBusca.setOnEditorActionListener { _, acao, _ ->
             if (acao == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
-                findViewById<AppCompatButton>(R.id.btnAplicarFiltros).performClick()
+                esconderTeclado()
+                carregarProdutos()
                 true
             } else false
         }
+        atualizarEstadoFiltros()
+    }
 
-        findViewById<AppCompatButton>(R.id.btnAplicarFiltros)
-            .setOnClickListener {
-                (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
-                    ?.hideSoftInputFromWindow(edtBusca.windowToken, 0)
-                currentFocus?.clearFocus()
-                carregarProdutos()
+    private fun esconderTeclado() {
+        (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+            ?.hideSoftInputFromWindow(edtBusca.windowToken, 0)
+        currentFocus?.clearFocus()
+    }
+
+    private fun atualizarEstadoFiltros() {
+        val aplicado = filtrosAplicados
+        val quantidade = listOf(!aplicado.precoMinimo.isNullOrBlank(), !aplicado.precoMaximo.isNullOrBlank(),
+            aplicado.ordenacao != "padrao", aplicado.somenteDisponiveis, aplicado.somentePromocoes).count { it }
+        findViewById<AppCompatButton>(R.id.btnExpandirFiltrosCardapio).apply {
+            isSelected = quantidade > 0
+            contentDescription = if (quantidade == 0) "Filtros e ordenação" else "Filtros e ordenação, $quantidade aplicados"
+            ViewCompat.setStateDescription(this, if (quantidade == 0) "Sem filtros adicionais" else "$quantidade filtros aplicados")
+        }
+    }
+
+    private fun abrirFiltros() {
+        if (dialogoFiltros?.isShowing == true) return
+        esconderTeclado()
+        val painel = findViewById<LinearLayout>(R.id.layoutFiltrosAvancadosCardapio)
+        val pai = painel.parent as ViewGroup
+        val indice = pai.indexOfChild(painel)
+        val parametros = painel.layoutParams
+        val aplicado = filtrosAplicados
+        edtPrecoMinimo.setText(aplicado.precoMinimo.orEmpty())
+        edtPrecoMaximo.setText(aplicado.precoMaximo.orEmpty())
+        spnOrdenacao.setSelection(listOf("padrao", "menor-preco", "maior-preco", "nome-az", "nome-za").indexOf(aplicado.ordenacao).coerceAtLeast(0))
+        chkSomenteDisponiveis.isChecked = aplicado.somenteDisponiveis
+        chkSomentePromocoes.isChecked = aplicado.somentePromocoes
+        pai.removeView(painel)
+        painel.visibility = View.VISIBLE
+        val scroll = android.widget.ScrollView(this).apply {
+            setPadding(20.dp(), 8.dp(), 20.dp(), 8.dp())
+            addView(painel, ViewGroup.LayoutParams(-1, -2))
+        }
+        val dialog = AlertDialog.Builder(this).setTitle("Filtrar e ordenar")
+            .setView(scroll).setNegativeButton("Voltar", null)
+            .setNeutralButton("Limpar filtros", null).create()
+        dialogoFiltros = dialog
+        dialog.setOnDismissListener {
+            scroll.removeView(painel)
+            painel.visibility = View.GONE
+            pai.addView(painel, indice, parametros)
+            dialogoFiltros = null
+            atualizarEstadoFiltros()
+        }
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                edtPrecoMinimo.setText(""); edtPrecoMaximo.setText("")
+                spnOrdenacao.setSelection(0)
+                chkSomenteDisponiveis.isChecked = false; chkSomentePromocoes.isChecked = false
             }
+            dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
+        painel.findViewById<AppCompatButton>(R.id.btnAplicarFiltros).setOnClickListener {
+            filtrosAplicados = FiltrosCardapio(
+                precoMinimo = edtPrecoMinimo.text.toString().trim().ifEmpty { null },
+                precoMaximo = edtPrecoMaximo.text.toString().trim().ifEmpty { null },
+                ordenacao = listOf("padrao", "menor-preco", "maior-preco", "nome-az", "nome-za")[spnOrdenacao.selectedItemPosition.coerceAtLeast(0)],
+                somenteDisponiveis = chkSomenteDisponiveis.isChecked,
+                somentePromocoes = chkSomentePromocoes.isChecked
+            )
+            dialog.dismiss()
+            carregarProdutos()
+        }
+        dialog.show()
     }
 
     // Consulta as categorias e prepara os botões.
     private fun carregarCategorias() {
-
+        categoriasJob?.cancel()
+        buscaJob?.cancel()
+        carregamentoProdutosJob?.cancel()
+        categoriasProntas = false
         mostrarCarregamento()
 
-        lifecycleScope.launch {
+        categoriasJob = lifecycleScope.launch {
 
             try {
 
@@ -223,6 +305,7 @@ class CardapioActivity : AppCompatActivity() {
 
                 criarBotoesColecoes()
                 criarBotoesCategorias(categorias)
+                categoriasProntas = true
 
                 carregarProdutos()
 
@@ -326,7 +409,7 @@ class CardapioActivity : AppCompatActivity() {
             setTextColor(android.content.res.ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
                 intArrayOf(
-                    ContextCompat.getColor(context, R.color.kiora_background),
+                    ContextCompat.getColor(context, R.color.kiora_on_gold),
                     ContextCompat.getColor(context, R.color.kiora_text)
                 )
             ))
@@ -379,7 +462,8 @@ class CardapioActivity : AppCompatActivity() {
 
     // Consulta os produtos aplicando os filtros selecionados.
     private fun carregarProdutos() {
-
+        if (!categoriasProntas) return
+        buscaJob?.cancel(); buscaJob = null
         carregamentoProdutosJob?.cancel()
         atualizarSelecaoVisual()
         mostrarCarregamento()
@@ -393,30 +477,15 @@ class CardapioActivity : AppCompatActivity() {
             .trim()
             .ifEmpty { null }
 
-        val precoMinimo = edtPrecoMinimo.text.toString()
-            .trim()
-            .ifEmpty { null }
-
-        val precoMaximo = edtPrecoMaximo.text.toString()
-            .trim()
-            .ifEmpty { null }
-
-        val ordenacao = when (spnOrdenacao.selectedItemPosition) {
-            1 -> "menor-preco"
-            2 -> "maior-preco"
-            3 -> "nome-az"
-            4 -> "nome-za"
-            else -> "padrao"
-        }
-
+        val aplicado = filtrosAplicados
+        val precoMinimo = aplicado.precoMinimo
+        val precoMaximo = aplicado.precoMaximo
+        val ordenacao = aplicado.ordenacao
         val categoriaId = categoriaSelecionadaId
         val colecao = colecaoSelecionada
-
-        val somenteDisponiveis =
-            chkSomenteDisponiveis.isChecked
-
-        val somentePromocoes =
-            chkSomentePromocoes.isChecked
+        val somenteDisponiveis = aplicado.somenteDisponiveis
+        val somentePromocoes = aplicado.somentePromocoes
+        findViewById<android.widget.ScrollView>(R.id.scrollProdutosCardapio).scrollTo(0, 0)
 
         carregamentoProdutosJob = lifecycleScope.launch {
 
@@ -564,7 +633,7 @@ class CardapioActivity : AppCompatActivity() {
                 // Identifica os combos.
                 txtCombo.text = if (produto.ehCombo) "COMBO KIORA"
                     else OrganizacaoCardapio.categoria(produto).uppercase(Locale("pt", "BR"))
-                txtCombo.visibility = View.VISIBLE
+                txtCombo.visibility = if (produto.ehCombo || !separarCategorias) View.VISIBLE else View.GONE
 
                 // Apresenta o preço original e o desconto.
                 if (produto.descontoPercentual > 0) {
@@ -591,6 +660,7 @@ class CardapioActivity : AppCompatActivity() {
                 } else {
                     "Indisponível"
                 }
+                txtDisponibilidade.visibility = if (produto.disponivel) View.GONE else View.VISIBLE
                 txtDisponibilidade.setTextColor(ContextCompat.getColor(
                     this,
                     if (produto.disponivel) R.color.kiora_success else R.color.kiora_text_secondary
@@ -858,6 +928,9 @@ class CardapioActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        buscaJob?.cancel()
+        categoriasJob?.cancel()
+        dialogoFiltros?.dismiss()
 
         carregamentoProdutosJob?.cancel()
         detalheProdutoJob?.cancel()

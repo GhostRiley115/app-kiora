@@ -7,7 +7,7 @@
     <!-- Círculo externo do globo -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:pathData="M12,2
             A10,10 0,1 0,12,22
@@ -16,7 +16,7 @@
     <!-- Linha vertical do globo -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.5"
         android:pathData="M12,2
             C8,5 8,19 12,22
@@ -25,7 +25,7 @@
     <!-- Linha horizontal do globo -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.5"
         android:pathData="M2,12
             C6,9 18,9 22,12

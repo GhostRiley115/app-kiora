@@ -6,14 +6,14 @@
 
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:pathData="M12,2 A10,10 0,1 1,12 22 A10,10 0,1 1,12 2" />
 
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

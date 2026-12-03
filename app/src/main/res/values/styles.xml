@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Kiora.Core" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.Kiora.Platform" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.Kiora.Core" parent="Theme.Kiora.Platform">
         <item name="colorPrimary">@color/kiora_gold</item>
-        <item name="colorOnPrimary">@color/kiora_background</item>
+        <item name="colorOnPrimary">@color/kiora_on_gold</item>
         <item name="colorSecondary">@color/kiora_gold</item>
-        <item name="colorOnSecondary">@color/kiora_background</item>
+        <item name="colorOnSecondary">@color/kiora_on_gold</item>
         <item name="colorSurface">@color/kiora_surface</item>
         <item name="colorOnSurface">@color/kiora_text</item>
         <item name="colorSurfaceVariant">@color/kiora_surface_raised</item>
@@ -18,8 +19,7 @@
         <item name="android:textColorPrimary">@color/kiora_text</item>
         <item name="android:textColorSecondary">@color/kiora_text_secondary</item>
         <item name="android:fontFamily">sans-serif</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightStatusBar">@bool/kiora_light_system_bars</item>
         <item name="android:statusBarColor">@color/kiora_background</item>
         <item name="android:navigationBarColor">@color/kiora_background</item>
         <item name="buttonStyle">@style/Kiora.Button.Primary</item>

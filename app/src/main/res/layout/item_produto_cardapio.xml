@@ -5,114 +5,105 @@
     android:id="@+id/cardProduto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="20dp"
-    android:orientation="vertical"
+    android:minHeight="112dp"
+    android:layout_marginBottom="12dp"
+    android:orientation="horizontal"
+    android:padding="12dp"
+    android:gravity="top"
     android:background="@drawable/kiora_surface_card"
     android:clipToOutline="true"
     android:foreground="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true">
     <!-- Imagem do produto -->
-
     <ImageView
         android:id="@+id/imgProduto"
-        android:layout_width="match_parent"
-        android:layout_height="160dp"
+        android:layout_width="88dp"
+        android:layout_height="96dp"
+        android:layout_marginEnd="12dp"
         android:src="@drawable/kiora_product_placeholder"
         android:background="@color/kiora_surface_raised"
         android:scaleType="centerCrop"
+        android:importantForAccessibility="no"
         android:contentDescription="Imagem do produto" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/containerCorpoProduto"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_weight="1"
+        android:orientation="vertical">
         <!-- Identificação de combo -->
-
         <TextView
             android:id="@+id/txtComboProduto"
             style="@style/Kiora.Text.Eyebrow"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:textSize="12sp"
+            android:letterSpacing="0.06"
+            android:layout_marginBottom="4dp"
             android:visibility="gone"
             android:text="COMBO KIORA" />
-
         <!-- Nome do produto -->
-
         <TextView
             android:id="@+id/txtNomeProduto"
             style="@style/Kiora.Text.Section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textSize="18sp"
             android:text="Nome do produto" />
-
         <!-- Descrição -->
-
         <TextView
             android:id="@+id/txtDescricaoProduto"
             style="@style/Kiora.Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="4dp"
+            android:textSize="14sp"
             android:textColor="@color/kiora_text_secondary"
             android:maxLines="2"
             android:ellipsize="end"
             android:text="Descrição do produto" />
-
         <!-- Preço original -->
-
         <TextView
             android:id="@+id/txtPrecoOriginalProduto"
             style="@style/Kiora.Text.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="8dp"
             android:visibility="gone" />
-
         <!-- Desconto -->
-
         <TextView
             android:id="@+id/txtDescontoProduto"
             style="@style/Kiora.Text.Label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:textColor="@color/kiora_gold"
             android:visibility="gone" />
-
         <!-- Preço atual -->
-
         <TextView
             android:id="@+id/txtPrecoProduto"
-            style="@style/Kiora.Text.Section"
+            style="@style/Kiora.Text.Label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="6dp"
+            android:textSize="16sp"
             android:textColor="@color/kiora_gold"
             android:text="R$ 0,00" />
-
         <!-- Disponibilidade -->
-
         <TextView
             android:id="@+id/txtDisponibilidadeProduto"
             style="@style/Kiora.Text.Caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="18dp"
-            android:background="@color/kiora_outline" />
-
+            android:layout_marginTop="4dp" />
         <TextView
+            android:id="@+id/txtAcaoProduto"
             style="@style/Kiora.Text.Label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="6dp"
             android:textColor="@color/kiora_gold"
             android:drawableEnd="@drawable/kiora_catalogo_seta"
             android:drawablePadding="8dp"

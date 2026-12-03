@@ -2,56 +2,52 @@
 package com.example.appkiora
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.ColorRes
+import androidx.core.content.ContextCompat
 
 // Centraliza as mensagens rápidas com a identidade visual do Kiora.
 object MensagemHelper {
 
-    private const val DOURADO = "#D8BA84"
-    private const val FUNDO = "#1B1B18"
-    private const val BRANCO = "#F7F3EA"
-    private const val VERMELHO = "#FFB4AA"
-
     fun sucesso(contexto: Context, mensagem: String) {
-        exibir(contexto, mensagem, DOURADO)
+        exibir(contexto, mensagem, R.color.kiora_gold)
     }
 
     fun aviso(contexto: Context, mensagem: String) {
-        exibir(contexto, mensagem, DOURADO)
+        exibir(contexto, mensagem, R.color.kiora_gold)
     }
 
     fun erro(contexto: Context, mensagem: String) {
-        exibir(contexto, mensagem, VERMELHO)
+        exibir(contexto, mensagem, R.color.kiora_error)
     }
 
 
     private fun exibir(
         contexto: Context,
         mensagem: String,
-        corDetalhe: String
+        @ColorRes corDetalhe: Int
     ) {
         val densidade = contexto.resources.displayMetrics.density
 
         fun dp(valor: Int): Int = (valor * densidade).toInt()
 
         val fundo = GradientDrawable().apply {
-            setColor(Color.parseColor(FUNDO))
+            setColor(ContextCompat.getColor(contexto, R.color.kiora_surface))
             cornerRadius = dp(14).toFloat()
             setStroke(
                 dp(1),
-                Color.parseColor(corDetalhe)
+                ContextCompat.getColor(contexto, corDetalhe)
             )
         }
 
         val texto = TextView(contexto).apply {
             text = mensagem
-            setTextColor(Color.parseColor(BRANCO))
+            setTextColor(ContextCompat.getColor(contexto, R.color.kiora_text))
             textSize = 16f
             typeface = Typeface.create(
                 "sans-serif-medium",

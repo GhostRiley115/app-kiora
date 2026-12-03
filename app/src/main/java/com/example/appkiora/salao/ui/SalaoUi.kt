@@ -39,14 +39,18 @@ class SalaoUi(val context: Context) {
         parent.addView(this)
     }
     fun botao(parent: LinearLayout, texto: String, destaque: Boolean = false, acao: () -> Unit): AppCompatButton {
-        return AppCompatButton(ContextThemeWrapper(context,
-            if (destaque) R.style.Kiora_Button_Highlight else R.style.Kiora_Button_Secondary), null, 0).apply {
+        return AppCompatButton(context, null, 0).apply {
             text = texto; textSize = 16f; isAllCaps = false
+            gravity = android.view.Gravity.CENTER
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             minHeight = dp(52); minimumHeight = dp(52)
             setPadding(dp(16), dp(12), dp(16), dp(12))
-            setTextColor(ContextCompat.getColor(context, if (destaque) R.color.kiora_background else R.color.kiora_gold))
+            setTextColor(ContextCompat.getColorStateList(context, if (destaque) R.color.kiora_button_dark_text else R.color.kiora_gold))
+            background = androidx.appcompat.content.res.AppCompatResources.getDrawable(context,
+                if (destaque) R.drawable.kiora_button_highlight else R.drawable.kiora_button_secondary)?.mutate()
             backgroundTintList = null
-            setBackgroundResource(if (destaque) R.drawable.kiora_button_highlight else R.drawable.kiora_button_secondary)
+            backgroundTintMode = null
+            stateListAnimator = null
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
             setOnClickListener { acao() }; parent.addView(this)
         }

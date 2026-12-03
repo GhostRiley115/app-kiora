@@ -8,14 +8,17 @@ import android.text.InputType
 import android.text.TextWatcher
 import android.text.method.DigitsKeyListener
 import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.appkiora.Produto
 import com.example.appkiora.R
@@ -49,6 +52,8 @@ class ComandaActivity : SalaoActivity() {
     private val rascunho = mutableListOf<ItemRascunho>()
     private var rodadaEmConfirmacao = false
     private val gson = Gson()
+    private var buscaProdutos = ""
+    private var categoriaProdutos: String? = null
 
     private data class ItemRascunho(
         val produtoId: Int, val nome: String, val quantidade: Int,
@@ -57,6 +62,8 @@ class ComandaActivity : SalaoActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         atendimentoId = intent.getStringExtra(EXTRA_ATENDIMENTO).orEmpty()
+        buscaProdutos = savedInstanceState?.getString("busca_produtos").orEmpty()
+        categoriaProdutos = savedInstanceState?.getString("categoria_produtos")
         savedInstanceState?.getString("rascunho_rodada")?.let { json ->
             runCatching {
                 gson.fromJson<List<ItemRascunho>>(json, object : TypeToken<List<ItemRascunho>>() {}.type)
@@ -80,6 +87,8 @@ class ComandaActivity : SalaoActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("rascunho_rodada", gson.toJson(rascunho))
         outState.putBoolean("rodada_em_confirmacao", rodadaEmConfirmacao)
+        outState.putString("busca_produtos", buscaProdutos)
+        outState.putString("categoria_produtos", categoriaProdutos)
         super.onSaveInstanceState(outState)
     }
 
@@ -246,59 +255,95 @@ class ComandaActivity : SalaoActivity() {
                 .thenBy { it.id }
         )
         if (disponiveis.isEmpty()) { mensagem("Nenhum produto disponível. Atualize o cardápio antes de lançar itens."); return }
-        val form = ui.coluna()
-        val busca = ui.campo(form, "Buscar produto pelo nome ou categoria", "", InputType.TYPE_CLASS_TEXT, 100)
-        val seletorCategoria = ui.opcoes(form, "Categoria", listOf("Todas as categorias") + categorias)
-        var filtrados = disponiveis
-        val seletor = ui.opcoes(form, "Produto", listOf("Selecione um produto") + filtrados.map {
-            "${OrganizacaoCardapio.categoria(it)} · ${it.nome} · ${ui.dinheiro(BigDecimal.valueOf(it.preco))}"
-        })
-        val foto = imagem(form, null)
-        val descricao = ui.texto(form, "Escolha um produto para conferir os detalhes.", 14f, R.color.kiora_text_secondary)
-        val quantidade = ui.campo(form, "Quantidade · 1 a 30", "1", InputType.TYPE_CLASS_NUMBER, 2)
-        val observacao = ui.campo(form, "Observações de preparo · opcional", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 500)
-        observacao.hint = "Ex.: sem cebola, pouco molho"
-        fun produtoSelecionado(): Produto? = filtrados.getOrNull(seletor.selectedItemPosition - 1)
-        fun mostrarProduto() {
-            val p = produtoSelecionado()
-            foto.load(p?.imagemUrl) { placeholder(R.drawable.kiora_product_placeholder); error(R.drawable.kiora_product_placeholder) }
-            descricao.text = p?.let { "${OrganizacaoCardapio.categoria(it)}\n${it.descricao}\n${ui.dinheiro(BigDecimal.valueOf(it.preco))} por unidade" }
-                ?: "Escolha um produto para conferir os detalhes."
+        if (categoriaProdutos !in categorias) categoriaProdutos = null
+        val conteudo = ui.coluna().apply {
+            setPadding(ui.dp(16), ui.dp(8), ui.dp(16), 0)
         }
+        val busca = ui.campo(conteudo, "Buscar produto pelo nome ou categoria", buscaProdutos, InputType.TYPE_CLASS_TEXT, 100)
+        busca.isSingleLine = true
+        busca.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+        val seletorCategoria = ui.opcoes(conteudo, "Categoria", listOf("Todas as categorias") + categorias)
+        seletorCategoria.setSelection(categorias.indexOf(categoriaProdutos) + 1)
+        val resultado = ui.texto(conteudo, "", 14f, R.color.kiora_text_secondary).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        val lista = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@ComandaActivity)
+            layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = ui.dp(10) }
+            clipToPadding = false
+            setPadding(0, 0, 0, ui.dp(8))
+        }
+        conteudo.addView(lista)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Escolher produto")
+            .setView(conteudo)
+            .setNegativeButton("Voltar à comanda", null).create()
+        var abrindoProduto = false
+        val adapter = ProdutosRodadaAdapter { produto ->
+            if (!abrindoProduto && !rodadaEmConfirmacao) {
+                abrindoProduto = true
+                (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(busca.windowToken, 0)
+                substituirDialogo(dialog) { configurarProdutoRascunho(comanda, produto) }
+            }
+        }
+        lista.adapter = adapter
         fun filtrarProdutos() {
-            val produtoAnteriorId = produtoSelecionado()?.id
-            val categoria = categorias.getOrNull(seletorCategoria.selectedItemPosition - 1)
-            val termo = OrganizacaoCardapio.normalizar(busca.text.toString())
-            filtrados = disponiveis.filter { produto ->
-                (categoria == null || OrganizacaoCardapio.categoria(produto) == categoria) &&
+            buscaProdutos = busca.text.toString()
+            categoriaProdutos = categorias.getOrNull(seletorCategoria.selectedItemPosition - 1)
+            val termo = OrganizacaoCardapio.normalizar(buscaProdutos)
+            val filtrados = disponiveis.filter { produto ->
+                (categoriaProdutos == null || OrganizacaoCardapio.categoria(produto) == categoriaProdutos) &&
                     (OrganizacaoCardapio.normalizar(produto.nome).contains(termo) ||
                         OrganizacaoCardapio.normalizar(OrganizacaoCardapio.categoria(produto)).contains(termo))
             }
-            seletor.adapter = ArrayAdapter(this, R.layout.kiora_catalogo_spinner_item,
-                listOf(if (filtrados.isEmpty()) "Nenhum produto encontrado" else "Selecione um produto") +
-                    filtrados.map {
-                        val categoriaExibida = if (categoria == null) "${OrganizacaoCardapio.categoria(it)} · " else ""
-                        "$categoriaExibida${it.nome} · ${ui.dinheiro(BigDecimal.valueOf(it.preco))}"
-                    }).apply {
-                setDropDownViewResource(R.layout.kiora_catalogo_spinner_dropdown)
-            }
-            seletor.setSelection(filtrados.indexOfFirst { it.id == produtoAnteriorId } + 1)
-            mostrarProduto()
-        }
-        seletor.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) = mostrarProduto()
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            resultado.text = if (filtrados.isEmpty()) "Nenhum produto encontrado. Ajuste a busca ou a categoria."
+                else "${filtrados.size} " + if (filtrados.size == 1) "produto · toque para escolher" else "produtos · toque para escolher"
+            adapter.submitList(filtrados) { lista.scrollToPosition(0) }
         }
         seletorCategoria.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) = filtrarProdutos()
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
         busca.addTextChangedListener(observarTexto { filtrarProdutos() })
+        busca.setOnEditorActionListener { _, acao, _ ->
+            if (acao == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(busca.windowToken, 0)
+                busca.clearFocus()
+                true
+            } else false
+        }
+        lista.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(busca.windowToken, 0)
+                    busca.clearFocus()
+                }
+            }
+        })
+        acompanharDialogo(dialog)
+        dialog.setOnShowListener {
+            val largura = minOf(resources.displayMetrics.widthPixels, ui.dp(640))
+            val altura = (resources.displayMetrics.heightPixels * 0.90f).toInt()
+            dialog.window?.setLayout(largura, altura)
+            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        }
+        filtrarProdutos()
+        dialog.show()
+    }
+
+    private fun configurarProdutoRascunho(comanda: ComandaDetalhes, produto: Produto) {
+        if (rodadaEmConfirmacao || rascunho.size >= 30) return
+        val form = ui.coluna()
+        ui.titulo(form, produto.nome)
+        imagem(form, produto.imagemUrl)
+        ui.texto(form, "${OrganizacaoCardapio.categoria(produto)}\n${produto.descricao}\n${ui.dinheiro(BigDecimal.valueOf(produto.preco))} por unidade", 14f, R.color.kiora_text_secondary)
+        val quantidade = ui.campo(form, "Quantidade · 1 a 30", "1", InputType.TYPE_CLASS_NUMBER, 2)
+        val observacao = ui.campo(form, "Observações de preparo · opcional", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 500)
+        observacao.hint = "Ex.: sem cebola, pouco molho"
         formulario("Adicionar à rodada", form, "Adicionar ao rascunho") { dialog ->
-            val produto = produtoSelecionado()
             val qtd = quantidade.text.toString().toIntOrNull()
-            if (produto == null) { mensagem("Selecione um produto disponível."); return@formulario }
             if (qtd == null || qtd !in 1..30) { quantidade.error = "Informe entre 1 e 30 unidades."; return@formulario }
+            if (rodadaEmConfirmacao || rascunho.size >= 30) return@formulario
             rascunho.add(ItemRascunho(produto.id, produto.nome, qtd,
                 observacao.text.toString().trim().takeIf(String::isNotBlank), BigDecimal.valueOf(produto.preco)))
             dialog.dismiss()

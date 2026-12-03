@@ -7,7 +7,7 @@
     <!-- Corpo do ícone -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:pathData="M7,2.8
             H17
@@ -22,7 +22,7 @@
     <!-- Círculo central -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:pathData="M12,7
             A5,5 0,1 0,12,17
@@ -30,7 +30,7 @@
 
     <!-- Pequeno círculo superior -->
     <path
-        android:fillColor="#D9B27A"
+        android:fillColor="@color/kiora_gold"
         android:pathData="M17.5,6.5
             A1.2,1.2 0,1 0,17.5,8.9
             A1.2,1.2 0,1 0,17.5,6.5" />

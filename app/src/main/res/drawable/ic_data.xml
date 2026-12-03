@@ -6,7 +6,7 @@
 
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -14,13 +14,13 @@
 
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:pathData="M8,3 L8,7 M16,3 L16,7 M4,10 L20,10" />
 
     <path
-        android:fillColor="#D9B27A"
+        android:fillColor="@color/kiora_gold"
         android:pathData="M8,13 L10,13 L10,15 L8,15 Z M13,13 L15,13 L15,15 L13,15 Z M8,17 L10,17 L10,19 L8,19 Z" />
 
 </vector>

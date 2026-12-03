@@ -117,6 +117,15 @@ abstract class SalaoActivity : AppCompatActivity() {
             atualizar()
         }
     }
+    /** Troca as etapas de um formulário sem iniciar uma atualização entre os dois diálogos. */
+    protected fun substituirDialogo(anterior: Dialog, abrirProximo: () -> Unit) {
+        if (dialogAtivo !== anterior) return
+        anterior.setOnDismissListener(null)
+        dialogAtivo = null
+        anterior.dismiss()
+        try { if (!isFinishing && !isDestroyed) abrirProximo() }
+        finally { if (dialogAtivo == null) atualizar() }
+    }
     protected fun formulario(titulo: String, conteudo: View, rotulo: String, confirmar: (AlertDialog) -> Unit): AlertDialog {
         val scroll = ScrollView(this).apply { addView(conteudo); setPadding(ui.dp(12), ui.dp(8), ui.dp(12), ui.dp(8)) }
         val dialog = AlertDialog.Builder(this).setTitle(titulo).setView(scroll)

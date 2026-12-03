@@ -16,7 +16,7 @@
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:height="24dp"
-    android:tint="#D9B27A"
+    android:tint="@color/kiora_gold"
     android:viewportHeight="960"
     android:viewportWidth="960"
     android:width="24dp">

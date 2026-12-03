@@ -3,6 +3,8 @@ package com.example.appkiora
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.ResponseBody
 import retrofit2.Response
 import java.text.Normalizer
@@ -12,10 +14,26 @@ import java.util.Locale
  * Intermedia a comunicação entre o cardápio
  * do aplicativo e a API do Kiora.
  */
-class CardapioRepository {
+class CardapioRepository(
+    private val api: CardapioApiService = RetrofitClient.instancia.create(CardapioApiService::class.java),
+    private val agoraNanos: () -> Long = System::nanoTime
+) {
+    private data class Consulta(val categoriaId: Int?, val ranking: Boolean)
+    private data class Catalogo(val produtos: List<Produto>, val recebidoEm: Long)
+    private val consultas = mutableMapOf<Consulta, Catalogo>()
+    private val mutexConsultas = Mutex()
 
-    private val api = RetrofitClient.instancia
-        .create(CardapioApiService::class.java)
+    // Reutiliza a consulta por até 30 segundos para pesquisar sem fazer uma chamada por letra.
+    private suspend fun consultarProdutos(categoriaId: Int?, colecao: String): List<Produto> = mutexConsultas.withLock {
+        val chave = Consulta(categoriaId, colecao == "mais-pedidos")
+        val anterior = consultas[chave]
+        if (anterior != null && agoraNanos() - anterior.recebidoEm < 30_000_000_000L) return@withLock anterior.produtos
+        val resposta = api.listarProdutos(categoriaId, "mais-pedidos".takeIf { chave.ranking })
+        if (!resposta.isSuccessful) throw Exception(extrairMensagemErro(resposta, resposta.errorBody()))
+        val produtos = resposta.body()?.toList() ?: throw Exception("A API retornou uma resposta vazia.")
+        consultas[chave] = Catalogo(produtos, agoraNanos())
+        produtos
+    }
 
     private var categoriasCarregadas: List<Categoria> = emptyList()
 
@@ -28,6 +46,7 @@ class CardapioRepository {
             if (resposta.isSuccessful && resposta.body() != null) {
                 val categorias = resposta.body()!!
                 categoriasCarregadas = categorias
+                mutexConsultas.withLock { consultas.clear() }
                 categorias
             } else {
                 throw Exception(
@@ -133,16 +152,7 @@ class CardapioRepository {
         }
 
         // Consulta os produtos reais do servidor.
-        val resposta = api.listarProdutos(categoriaId, colecaoAtual.takeIf { it == "mais-pedidos" })
-
-        if (!resposta.isSuccessful) {
-            throw Exception(
-                extrairMensagemErro(resposta, resposta.errorBody())
-            )
-        }
-
-        val produtos = resposta.body()
-            ?: throw Exception("A API retornou uma resposta vazia.")
+        val produtos = consultarProdutos(categoriaId, colecaoAtual)
 
         var filtrados = produtos.toList()
 

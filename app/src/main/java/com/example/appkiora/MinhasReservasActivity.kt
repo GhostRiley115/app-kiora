@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -589,13 +588,7 @@ class MinhasReservasActivity : AppCompatActivity() {
         val fundo = GradientDrawable().apply {
 
             setColor(
-                Color.parseColor(
-                    if (selecionada) {
-                        "#812C30"
-                    } else {
-                        "#252520"
-                    }
-                )
+                getColor(if (selecionada) R.color.kiora_wine else R.color.kiora_surface_raised)
             )
 
             cornerRadius = dp(14).toFloat()
@@ -609,7 +602,7 @@ class MinhasReservasActivity : AppCompatActivity() {
         botao.backgroundTintList = null
         botao.background = fundo
         botao.isSelected = selecionada
-        botao.setTextColor(getColor(if (selecionada) R.color.kiora_text else R.color.kiora_gold))
+        botao.setTextColor(getColor(if (selecionada) R.color.kiora_on_wine else R.color.kiora_gold))
     }
 
     /**

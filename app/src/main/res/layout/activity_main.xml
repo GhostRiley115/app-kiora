@@ -23,9 +23,9 @@
                 <ImageView android:id="@+id/imgFundo" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/kiora_restaurant_hero" android:scaleType="centerCrop" android:importantForAccessibility="no" android:contentDescription="@null"/>
                 <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/kiora_hero_overlay"/>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:gravity="bottom" android:padding="24dp">
-                    <TextView style="@style/Kiora.Text.Eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="JAPANESE CUISINE"/>
-                    <TextView style="@style/Kiora.Text.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Encontros que fazem história." android:layout_marginTop="12dp" android:accessibilityHeading="true"/>
-                    <TextView style="@style/Kiora.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tradição japonesa, à sua mesa." android:layout_marginTop="10dp" android:textColor="@color/kiora_text"/>
+                    <TextView style="@style/Kiora.Text.Eyebrow" android:textColor="@color/kiora_gold_on_image" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="JAPANESE CUISINE"/>
+                    <TextView style="@style/Kiora.Text.Title" android:textColor="@color/kiora_on_image" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Encontros que fazem história." android:layout_marginTop="12dp" android:accessibilityHeading="true"/>
+                    <TextView style="@style/Kiora.Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tradição japonesa, à sua mesa." android:layout_marginTop="10dp" android:textColor="@color/kiora_on_image"/>
                 </LinearLayout>
             </FrameLayout>
             <!-- Espaço -->

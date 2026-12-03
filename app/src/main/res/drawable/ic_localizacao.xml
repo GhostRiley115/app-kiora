@@ -7,7 +7,7 @@
     <!-- Pin de localização -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -20,7 +20,7 @@
     <!-- Centro do pin -->
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="#D9B27A"
+        android:strokeColor="@color/kiora_gold"
         android:strokeWidth="1.6"
         android:pathData="M12,7
             A2.5,2.5 0,1 0,12,12
